@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
 import { EnrollButton } from "@/components/enroll-button";
+import { syncStudentProfile } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,14 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
   }
   const session=await auth.getSession();
   const user=session.data?.user;
+  const profileId = user ? await syncStudentProfile({ id: user.id, email: user.email, name: user.name }) : null;
+  const assessments = profileId ? await sql`
+    SELECT a.id, a.title, a.assessment_type, a.passing_score
+    FROM assessments a
+    JOIN enrollments e ON e.course_id = a.course_id AND e.student_id = ${profileId} AND e.status = 'active'
+    WHERE a.course_id = ${course.id} AND a.is_published = TRUE
+    ORDER BY a.title
+  ` as unknown as {id:string;title:string;assessment_type:string;passing_score:number|null}[] : [];
   return <main className="subpage">
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href="/courses">Catalogue ↗</Link></header>
     <section className="subpage-content">
@@ -45,6 +54,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
       <div className="admin-course-list"><div className="eyebrow">PROGRAMME</div><h2>Modules et leçons</h2>
         {modules.length ? modules.map((module,index)=><article className="module-editor-card" key={module.id}><div className="module-editor-heading"><div><strong>{index+1}. {module.title}</strong><small>{module.description || ""}</small></div><span className="status-pill">{module.lessons.length} leçon(s)</span></div>{module.lessons.map(lesson=><Link className="lesson-row" key={lesson.id} href={`/learn/${course.slug}/${lesson.id}`}><span>{lesson.title}</span><small>{lesson.content_type}{lesson.duration_minutes ? ` · ${lesson.duration_minutes} min` : ""} →</small></Link>)}</article>) : <p>Le programme détaillé sera publié prochainement.</p>}
       </div>
+      {assessments.length ? <div className="admin-course-list"><div className="eyebrow">ÉVALUATIONS</div><h2>Examens et quiz</h2>
+        {assessments.map(item => <article key={item.id}><div><strong>{item.title}</strong><small>{item.assessment_type} · Seuil : {item.passing_score ?? 80}%</small></div><Link className="small-action" href={'/assessments/' + item.id}>Passer l’évaluation</Link></article>)}
+      </div> : null}
     </section>
   </main>;
 }
