@@ -11,7 +11,7 @@ Plateforme indépendante de formation en ligne développée par SYNORA Tech.
 
 ## Environnements
 - Dépôt : https://github.com/dorcekervensky06-rgb/synora-academy
-- Base Neon : `synora-academy` (branche `main`, base `synora_academy`)
+- Base Neon : `synora-academy` (branche stable `main` + branche de travail `staging`, base `synora_academy`)
 - Ne jamais réutiliser les bases de SYNORA Digital.
 
 ## Démarrage
@@ -35,10 +35,10 @@ Plateforme indépendante de formation en ligne développée par SYNORA Tech.
 - Les cours partenaires ne peuvent être publiés qu'avec une autorisation écrite couvrant la diffusion et la marque.
 
 ## Vérifications automatiques
-GitHub Actions exécute ESLint et `next build` sur les commits de `main` et les pull requests.
+Un workflow GitHub Actions est configuré pour ESLint et `next build`. Aucun résultat d’exécution n’a encore été retourné par GitHub.
 
 ## État réel du projet
-La base PostgreSQL et Neon Auth sont provisionnés. Le schéma initial est appliqué. Le dépôt contient maintenant l’interface de base, les routes d’authentification, la création automatique des profils étudiants et une vérification serveur du rôle administrateur.
+La base PostgreSQL et Neon Auth sont provisionnés. Le schéma initial est appliqué sur `main`, puis cloné vers `staging`. Les six catégories initiales sont créées sur la base. Le dépôt contient maintenant l’interface de base, les routes d’authentification, la création automatique des profils étudiants et une vérification serveur du rôle administrateur.
 
 Le catalogue dynamique, les opérations CRUD de l’administration, les inscriptions aux cours, les évaluations, les paiements, les certificats et les tests de bout en bout restent à construire et valider avant production.
 
