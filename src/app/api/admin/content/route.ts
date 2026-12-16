@@ -80,6 +80,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "La durée doit être comprise entre 1 et 1440 minutes." }, { status: 400 });
     }
     const contentUrl = body.contentUrl?.trim() || null;
+    if (["video", "document", "external_link"].includes(contentType) && !contentUrl) {
+      return NextResponse.json({ error: "Ajoutez l’URL du contenu pour ce type de leçon." }, { status: 400 });
+    }
     if (["video", "document", "external_link"].includes(contentType) && contentUrl) {
       try {
         const parsed = new URL(contentUrl);
