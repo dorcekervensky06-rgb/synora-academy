@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AssessmentQuestionEditor } from "@/components/assessment-question-editor";
 
 type Course = { id: string; title: string };
 type Assessment = {
