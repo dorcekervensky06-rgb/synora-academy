@@ -8,13 +8,15 @@ export default async function CoursesPage() {
   let courses: {id:string;title:string;summary:string|null;slug:string;language:string;level:string;category_name:string|null;estimated_hours:number|null}[] = [];
   try {
     const sql = getDb();
-    [categories, courses] = await Promise.all([
-      sql`SELECT id, name, slug FROM categories WHERE is_active = TRUE ORDER BY sort_order, name` as Promise<{id:string;name:string;slug:string}[]>,
+    const results = await Promise.all([
+      sql`SELECT id, name, slug FROM categories WHERE is_active = TRUE ORDER BY sort_order, name`,
       sql`SELECT c.id,c.title,c.summary,c.slug,c.language,c.level,c.estimated_hours,cat.name AS category_name
           FROM courses c LEFT JOIN categories cat ON cat.id=c.category_id
           WHERE c.publication_status='published'
-          ORDER BY c.published_at DESC NULLS LAST,c.created_at DESC` as Promise<{id:string;title:string;summary:string|null;slug:string;language:string;level:string;category_name:string|null;estimated_hours:number|null}[]>,
+          ORDER BY c.published_at DESC NULLS LAST,c.created_at DESC`,
     ]);
+    categories = results[0] as unknown as typeof categories;
+    courses = results[1] as unknown as typeof courses;
   } catch {
     // The public catalogue remains available while deployment environment variables are being configured.
   }
