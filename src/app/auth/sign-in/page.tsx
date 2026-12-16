@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { authClient } from "@/lib/auth/client";
+import { authClient, emailOtp } from "@/lib/auth/client";
 
 type Mode = "sign-in" | "sign-up" | "verify";
 
@@ -21,12 +21,21 @@ export default function SignInPage() {
     setMessage("");
     try {
       if (mode === "verify") {
-        const result = await authClient.emailOtp.verifyEmail({ email, otp });
-        if (result.error) {
-          setMessage(result.error.message || "Code invalide ou expiré.");
-        } else {
-          window.location.assign("/student");
+        const verification = await emailOtp.verifyEmail(email, otp);
+        if (verification.error) {
+          setMessage(verification.error.message || "Code invalide ou expiré.");
+          return;
         }
+        const session = await authClient.getSession();
+        if (!session.data?.user && password) {
+          const login = await authClient.signIn.email({ email, password });
+          if (login.error) {
+            setMessage("Adresse vérifiée. Connectez-vous maintenant avec votre mot de passe.");
+            setMode("sign-in");
+            return;
+          }
+        }
+        window.location.assign("/student");
         return;
       }
 
@@ -34,7 +43,17 @@ export default function SignInPage() {
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ name, email, password });
       if (result.error) {
-        setMessage(result.error.message || "Impossible de terminer l'opération.");
+        if (mode === "sign-in" && /email.*(not|isn.t)\s*verified/i.test(result.error.message || "")) {
+          const sent = await emailOtp.sendVerificationOtp(email);
+          if (sent.error) {
+            setMessage(sent.error.message || "Impossible d’envoyer le code de vérification.");
+          } else {
+            setMode("verify");
+            setMessage("Votre adresse n’est pas encore vérifiée. Un nouveau code vient d’être envoyé.");
+          }
+        } else {
+          setMessage(result.error.message || "Impossible de terminer l'opération.");
+        }
       } else if (mode === "sign-up") {
         setMode("verify");
         setMessage("Un code de vérification a été envoyé à votre adresse e-mail.");
@@ -43,6 +62,19 @@ export default function SignInPage() {
       }
     } catch {
       setMessage("Une erreur est survenue. Vérifiez les informations et réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendCode() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await emailOtp.sendVerificationOtp(email);
+      setMessage(result.error?.message || "Un nouveau code a été envoyé.");
+    } catch {
+      setMessage("Impossible de renvoyer le code pour le moment.");
     } finally {
       setBusy(false);
     }
@@ -64,7 +96,8 @@ export default function SignInPage() {
           {message && <p className="auth-message" role="status">{message}</p>}
           <button className="primary-btn auth-submit" disabled={busy}>{busy ? "Veuillez patienter…" : mode === "verify" ? "Vérifier mon adresse" : mode === "sign-in" ? "Se connecter" : "Créer mon compte"} <span>→</span></button>
         </form>
-        <p className="auth-switch">{mode === "verify" ? "Vous avez utilisé une mauvaise adresse ?" : mode === "sign-in" ? "Vous n’avez pas encore de compte ?" : "Vous avez déjà un compte ?"} <button type="button" onClick={()=>{setMode(mode === "sign-in" ? "sign-up" : "sign-in");setMessage("");setOtp("");}}>{mode === "sign-in" ? "Créer un compte" : "Retour à la connexion"}</button></p>
+        {mode === "verify" && <button type="button" className="resend-code" disabled={busy} onClick={resendCode}>Renvoyer le code</button>}
+        <p className="auth-switch">{mode === "verify" ? "Vous souhaitez revenir à la connexion ?" : mode === "sign-in" ? "Vous n’avez pas encore de compte ?" : "Vous avez déjà un compte ?"} <button type="button" onClick={()=>{setMode(mode === "sign-in" ? "sign-up" : "sign-in");setMessage("");setOtp("");}}>{mode === "sign-in" ? "Créer un compte" : "Retour à la connexion"}</button></p>
         <p className="auth-footnote">Les données de compte sont utilisées pour gérer votre accès et votre progression pédagogique.</p>
       </section>
     </main>
