@@ -64,6 +64,30 @@ export function AdminContentManager({
     }
   }
 
+  async function toggleLesson(lesson: Lesson) {
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/content", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId: lesson.id, isPublished: !lesson.is_published }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error || "Impossible de modifier la publication.");
+      } else {
+        setModules(current => current.map(module =>
+          module.id === lesson.module_id
+            ? { ...module, lessons: module.lessons.map(item => item.id === lesson.id ? data.lesson : item) }
+            : module
+        ));
+        setMessage(data.lesson.is_published ? "Leçon publiée." : "Leçon remise en brouillon.");
+      }
+    } catch {
+      setMessage("Impossible de joindre le serveur.");
+    }
+  }
+
   async function createLesson(event: FormEvent<HTMLFormElement>, moduleId: string) {
     event.preventDefault();
     setBusy(true);
@@ -137,7 +161,12 @@ export function AdminContentManager({
             {module.lessons.map(lesson => (
               <div className="lesson-row" key={lesson.id}>
                 <span>{lesson.title}</span>
-                <small>{lesson.content_type} · {lesson.is_published ? "Publié" : "Brouillon"}</small>
+                <div className="course-actions">
+                  <small>{lesson.content_type} · {lesson.is_published ? "Publié" : "Brouillon"}</small>
+                  <button type="button" className="small-action" onClick={() => toggleLesson(lesson)}>
+                    {lesson.is_published ? "Dépublier" : "Publier"}
+                  </button>
+                </div>
               </div>
             ))}
             <form className="lesson-quick-form" onSubmit={event => createLesson(event, module.id)}>
