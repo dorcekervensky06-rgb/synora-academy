@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -19,13 +20,13 @@ export default async function CoursesPage() {
   }
 
   return <main className="subpage">
-    <header className="topbar"><a className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><a className="nav-cta" href="/auth/sign-in">Connexion ↗</a></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><a className="nav-cta" href="/auth/sign-in">Connexion ↗</a></header>
     <section className="subpage-content">
       <div className="eyebrow">CATALOGUE ACADÉMIQUE</div>
       <h1>Explorez nos <em>formations.</em></h1>
       <p className="sublead">Découvrez nos parcours de formation. Les cours partenaires sont publiés uniquement lorsque les droits de diffusion sont confirmés.</p>
       <div className="filter-row">{categories.map(category=><span className="filter-chip" key={category.id}>{category.name}</span>)}</div>
-      {courses.length ? <div className="public-course-grid">{courses.map(course=><article className="public-course-card" key={course.id}><span>{course.category_name || "Formation SYNORA"}</span><h2>{course.title}</h2><p>{course.summary || "Description détaillée à venir."}</p><div className="course-meta"><span>{course.level === "beginner" ? "Débutant" : course.level === "intermediate" ? "Intermédiaire" : course.level === "advanced" ? "Avancé" : "Tous niveaux"}</span><span>{course.language.toUpperCase()}</span>{course.estimated_hours ? <span>{course.estimated_hours} h</span> : null}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">✳</div><h2>Le catalogue se prépare.</h2><p>Les premières formations apparaîtront ici dès qu’elles auront été créées et publiées par l’équipe pédagogique.</p><a className="primary-btn" href="/">Retour à l’accueil <span>→</span></a></div>}
+      {courses.length ? <div className="public-course-grid">{courses.map(course=><article className="public-course-card" key={course.id}><span>{course.category_name || "Formation SYNORA"}</span><h2>{course.title}</h2><p>{course.summary || "Description détaillée à venir."}</p><div className="course-meta"><span>{course.level === "beginner" ? "Débutant" : course.level === "intermediate" ? "Intermédiaire" : course.level === "advanced" ? "Avancé" : "Tous niveaux"}</span><span>{course.language.toUpperCase()}</span>{course.estimated_hours ? <span>{course.estimated_hours} h</span> : null}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">✳</div><h2>Le catalogue se prépare.</h2><p>Les premières formations apparaîtront ici dès qu’elles auront été créées et publiées par l’équipe pédagogique.</p><Link className="primary-btn" href="/">Retour à l’accueil <span>→</span></Link></div>}
     </section>
   </main>;
 }
