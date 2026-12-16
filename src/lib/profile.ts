@@ -21,5 +21,16 @@ export async function syncStudentProfile(user: AuthUser) {
     SELECT ${profileId}, id FROM roles WHERE code = 'student'
     ON CONFLICT DO NOTHING
   `;
+
+  // The first trusted admin is granted explicitly through a server environment variable.
+  // Never promote a user based on a request parameter or client-side form value.
+  const bootstrapAdminEmail = process.env.SYNORA_BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+  if (bootstrapAdminEmail && user.email.trim().toLowerCase() === bootstrapAdminEmail) {
+    await sql`
+      INSERT INTO profile_roles (profile_id, role_id)
+      SELECT ${profileId}, id FROM roles WHERE code = 'super_admin'
+      ON CONFLICT DO NOTHING
+    `;
+  }
   return profileId as string;
 }
