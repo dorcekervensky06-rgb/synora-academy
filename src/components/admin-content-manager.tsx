@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 type Course = { id: string; title: string };
 type Lesson = {
   id: string;
+  module_id: string;
   title: string;
   content_type: string;
   content_url: string | null;
