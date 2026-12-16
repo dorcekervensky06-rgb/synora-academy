@@ -20,7 +20,7 @@ export default async function CoursesPage() {
   }
 
   return <main className="subpage">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><a className="nav-cta" href="/auth/sign-in">Connexion ↗</a></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href="/auth/sign-in">Connexion ↗</Link></header>
     <section className="subpage-content">
       <div className="eyebrow">CATALOGUE ACADÉMIQUE</div>
       <h1>Explorez nos <em>formations.</em></h1>
