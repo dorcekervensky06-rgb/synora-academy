@@ -65,6 +65,17 @@ export async function PATCH(request: NextRequest) {
   `;
   if (!found.length) return NextResponse.json({ error: "Cours introuvable." }, { status: 404 });
   const course = found[0];
+  if (body.status === "published") {
+    const contentRows = await sql`
+      SELECT COUNT(*)::int AS lesson_count
+      FROM lessons l
+      JOIN course_modules m ON m.id = l.module_id
+      WHERE m.course_id = ${body.id}
+    `;
+    if (contentRows[0].lesson_count < 1) {
+      return NextResponse.json({ error: "Ajoutez au moins un module et une leçon avant de publier cette formation." }, { status: 409 });
+    }
+  }
   if (body.status === "published" && course.delivery_type !== "synora" &&
       (course.partner_distribution_authorized !== true || course.agreement_status !== "approved")) {
     return NextResponse.json({ error: "Ce cours partenaire ne peut pas être publié sans accord de diffusion approuvé." }, { status: 409 });
