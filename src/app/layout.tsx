@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "SYNORA Academy | Apprendre, évoluer, réussir",
   description: "Une plateforme de formation en ligne portée par SYNORA Tech.",
+  icons: { icon: "/synora-tech-logo.webp" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
