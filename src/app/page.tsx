@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const categories = [
   { number: "01", title: "Informatique & numérique", detail: "Bureautique, programmation, intelligence artificielle et outils digitaux." },
@@ -21,32 +22,32 @@ export default function Home() {
       <div className="mobile-app">
         <header className="mobile-header">
           <a href="#" className="mobile-brand" aria-label="SYNORA Academy, accueil"><Image src="/synora-tech-logo.webp" alt="Logo SYNORA Academy" width={150} height={78} priority /></a>
-          <a className="mobile-notification" href="/student" aria-label="Espace apprenant">♧</a>
+          <Link className="mobile-notification" href="/student" aria-label="Espace apprenant">♧</Link>
         </header>
         <section className="mobile-hero"><div className="mobile-hero-copy">
           <span className="mobile-kicker">APPRENDRE · ÉVOLUER · RÉUSSIR</span>
           <h1>Construisez votre avenir avec <em>SYNORA Academy.</em></h1>
           <p>Développez vos compétences et apprenez à votre rythme, où que vous soyez.</p>
-          <a href="/courses" className="mobile-primary">Découvrir les formations <span>→</span></a>
+          <Link href="/courses" className="mobile-primary">Découvrir les formations <span>→</span></Link>
         </div><div className="mobile-hero-art" aria-hidden="true"><div className="mobile-art-orbit"></div><div className="mobile-art-book">✦</div><div className="mobile-art-cap">◆</div><span className="mobile-art-caption">LE SAVOIR EN MOUVEMENT</span></div></section>
         <section className="mobile-stats" aria-label="Les repères SYNORA Academy">
           <article><strong>6</strong><span>Domaines de formation</span></article><article><strong>80 %</strong><span>Seuil de réussite</span></article><article><strong>100 %</strong><span>À votre rythme</span></article>
         </section>
-        <section className="mobile-section"><div className="mobile-section-heading"><div><span>EXPLOREZ</span><h2>Nos domaines de formation</h2></div><a href="/courses">Tout voir →</a></div>
+        <section className="mobile-section"><div className="mobile-section-heading"><div><span>EXPLOREZ</span><h2>Nos domaines de formation</h2></div><Link href="/courses">Tout voir →</Link></div>
           <div className="mobile-domain-grid">
-            <a href="/courses"><span className="domain-icon">⌘</span><strong>Informatique & numérique</strong><small>Créer et innover</small><b>›</b></a>
-            <a href="/courses"><span className="domain-icon">▥</span><strong>Données & recherche</strong><small>Analyser et comprendre</small><b>›</b></a>
-            <a href="/courses"><span className="domain-icon">◈</span><strong>Sciences humaines & sociales</strong><small>Comprendre la société</small><b>›</b></a>
-            <a href="/courses"><span className="domain-icon">▣</span><strong>Entrepreneuriat & management</strong><small>Entreprendre et gérer</small><b>›</b></a>
-            <a href="/courses"><span className="domain-icon">◎</span><strong>Langues & communication</strong><small>Communiquer sans frontières</small><b>›</b></a>
-            <a href="/courses"><span className="domain-icon">✧</span><strong>Développement professionnel</strong><small>Faire évoluer sa carrière</small><b>›</b></a>
+            <Link href="/courses"><span className="domain-icon">⌘</span><strong>Informatique & numérique</strong><small>Créer et innover</small><b>›</b></Link>
+            <Link href="/courses"><span className="domain-icon">▥</span><strong>Données & recherche</strong><small>Analyser et comprendre</small><b>›</b></Link>
+            <Link href="/courses"><span className="domain-icon">◈</span><strong>Sciences humaines & sociales</strong><small>Comprendre la société</small><b>›</b></Link>
+            <Link href="/courses"><span className="domain-icon">▣</span><strong>Entrepreneuriat & management</strong><small>Entreprendre et gérer</small><b>›</b></Link>
+            <Link href="/courses"><span className="domain-icon">◎</span><strong>Langues & communication</strong><small>Communiquer sans frontières</small><b>›</b></Link>
+            <Link href="/courses"><span className="domain-icon">✧</span><strong>Développement professionnel</strong><small>Faire évoluer sa carrière</small><b>›</b></Link>
           </div>
         </section>
-        <section className="mobile-student-card"><div><span>VOTRE ESPACE PERSONNEL</span><h2>Mon espace apprenant</h2><p>Retrouvez vos formations, suivez votre progression et consultez vos ressources.</p><a href="/student">Accéder à mon espace <b>→</b></a></div><div className="mobile-student-symbol" aria-hidden="true">✦</div></section>
+        <section className="mobile-student-card"><div><span>VOTRE ESPACE PERSONNEL</span><h2>Mon espace apprenant</h2><p>Retrouvez vos formations, suivez votre progression et consultez vos ressources.</p><Link href="/student">Accéder à mon espace <b>→</b></Link></div><div className="mobile-student-symbol" aria-hidden="true">✦</div></section>
         <section className="mobile-benefits"><div className="mobile-benefits-icon">✦</div><div><h2>Pourquoi choisir SYNORA Academy ?</h2><p>✓ Des ressources pour apprendre et progresser</p><p>✓ Des formations structurées et accessibles</p><p>✓ Un parcours adapté à votre rythme</p></div></section>
         <footer className="mobile-footer"><Image src="/synora-tech-logo.webp" alt="SYNORA Academy" width={120} height={62} /><p>Apprendre. Évoluer. Réussir.</p><small>© {new Date().getFullYear()} SYNORA Tech. Tous droits réservés.</small></footer>
         <nav className="mobile-bottom-nav" aria-label="Navigation principale">
-          <a href="/" className="active"><span>⌂</span>Accueil</a><a href="/courses"><span>▤</span>Formations</a><a href="/student"><span>▶</span>Mon espace</a><a href="/student"><span>✧</span>Certificats</a><a href="/auth/sign-in"><span>☰</span>Connexion</a>
+          <Link href="/" className="active"><span>⌂</span>Accueil</Link><Link href="/courses"><span>▤</span>Formations</Link><Link href="/student"><span>▶</span>Mon espace</Link><Link href="/student"><span>✧</span>Certificats</Link><Link href="/auth/sign-in"><span>☰</span>Connexion</Link>
         </nav>
       </div>
       <div className="desktop-site">
