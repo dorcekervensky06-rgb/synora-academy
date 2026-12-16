@@ -6,14 +6,14 @@ import { EnrollButton } from "@/components/enroll-button";
 
 export const dynamic = "force-dynamic";
 
-type Course = { id:string; title:string; summary:string|null; description:string|null; language:string; level:string; estimated_hours:number|null; passing_score:number; certificate_fee_gds:number };
+type Course = { id:string; slug:string; title:string; summary:string|null; description:string|null; language:string; level:string; estimated_hours:number|null; passing_score:number; certificate_fee_gds:number };
 type Module = { id:string; title:string; description:string|null; lessons:{id:string;title:string;content_type:string;duration_minutes:number|null}[] };
 
 export default async function CourseDetailPage({ params }: { params: Promise<{slug:string}> }) {
   const { slug } = await params;
   const sql = getDb();
   const rows = await sql`
-    SELECT id,title,summary,description,language,level,estimated_hours,passing_score,certificate_fee_gds
+    SELECT id,slug,title,summary,description,language,level,estimated_hours,passing_score,certificate_fee_gds
     FROM courses WHERE slug = ${slug} AND publication_status = 'published' LIMIT 1
   ` as unknown as Course[];
   const course = rows[0];
