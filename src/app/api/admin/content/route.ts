@@ -112,3 +112,34 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({ error: "Type de contenu non valide." }, { status: 400 });
 }
+
+
+export async function PATCH(request: NextRequest) {
+  if (!(await hasAdminAccess())) {
+    return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
+  }
+
+  let body: { lessonId?: string; isPublished?: boolean };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Données invalides." }, { status: 400 });
+  }
+
+  if (!body.lessonId || typeof body.isPublished !== "boolean") {
+    return NextResponse.json({ error: "Identifiant ou statut de leçon non valide." }, { status: 400 });
+  }
+
+  const sql = getDb();
+  const rows = await sql`
+    UPDATE lessons
+    SET is_published = ${body.isPublished}
+    WHERE id = ${body.lessonId}
+    RETURNING id, module_id, title, content_type, content_url, body,
+              duration_minutes, is_required, sort_order, is_published
+  `;
+  if (!rows.length) {
+    return NextResponse.json({ error: "Leçon introuvable." }, { status: 404 });
+  }
+  return NextResponse.json({ lesson: rows[0] });
+}
