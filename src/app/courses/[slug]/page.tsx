@@ -28,9 +28,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
   ` as unknown as {id:string;title:string;description:string|null;lesson_id:string|null;lesson_title:string|null;content_type:string|null;duration_minutes:number|null}[];
   const modules:Module[]=[];
   for(const row of rawModules){
-    let module=modules.find(item=>item.id===row.id);
-    if(!module){module={id:row.id,title:row.title,description:row.description,lessons:[]};modules.push(module);}
-    if(row.lesson_id && row.lesson_title) module.lessons.push({id:row.lesson_id,title:row.lesson_title,content_type:row.content_type || "text",duration_minutes:row.duration_minutes});
+    let currentModule=modules.find(item=>item.id===row.id);
+    if(!currentModule){currentModule={id:row.id,title:row.title,description:row.description,lessons:[]};modules.push(currentModule);}
+    if(row.lesson_id && row.lesson_title) currentModule.lessons.push({id:row.lesson_id,title:row.lesson_title,content_type:row.content_type || "text",duration_minutes:row.duration_minutes});
   }
   const session=await auth.getSession();
   const user=session.data?.user;
