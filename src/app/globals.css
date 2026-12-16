@@ -11,3 +11,5 @@
 .public-course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:35px}.public-course-card{background:#fff;border:1px solid #dfedf5;padding:22px;min-height:205px;display:flex;flex-direction:column}.public-course-card>span{font-size:9px;color:#399bd1;letter-spacing:.1em;font-weight:700}.public-course-card h2{font:700 18px Manrope;margin:18px 0 8px}.public-course-card p{font-size:11px;line-height:1.7;color:#7a8e9a;margin:0 0 22px}.course-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.course-meta span{background:#eef7fc;color:#527c93;padding:6px 8px;border-radius:20px;font-size:9px}@media(max-width:800px){.public-course-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.public-course-grid{grid-template-columns:1fr}}
 
 .course-actions{display:flex;align-items:center;gap:7px}.small-action{border:1px solid #d4e7f1;background:#fff;color:#167db5;border-radius:4px;padding:6px 8px;font:600 9px 'DM Sans';cursor:pointer}.small-action:hover{background:#eef8fd}
+
+.resend-code{margin-top:13px;border:0;background:transparent;color:#167db5;font:700 11px 'DM Sans';cursor:pointer}.resend-code:disabled{opacity:.6}
