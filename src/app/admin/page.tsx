@@ -35,7 +35,7 @@ export default async function AdminPage() {
       <AdminCourseManager categories={categories as {id:string;name:string}[]} initialCourses={courses as {id:string;title:string;slug:string;publication_status:string;passing_score:number;certificate_fee_gds:number}[]} />
       <AdminContentManager
         courses={courses.map(course => ({ id: course.id as string, title: course.title as string }))}
-        initialModules={modules as {id:string;course_id:string;title:string;description:string|null;lessons:{id:string;title:string;content_type:string;content_url:string|null;body:string|null;duration_minutes:number|null;is_published:boolean}[]}[]}
+        initialModules={modules as {id:string;course_id:string;title:string;description:string|null;lessons:{id:string;module_id:string;title:string;content_type:string;content_url:string|null;body:string|null;duration_minutes:number|null;is_published:boolean}[]}[]}
       />
       <div className="notice">Accès réservé aux rôles admin et super_admin. Les nouveaux cours et leçons sont créés en brouillon. Les cours partenaires exigent une autorisation écrite de diffusion.</div>
     </section>
