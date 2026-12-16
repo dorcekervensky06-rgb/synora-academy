@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth/server";
+import { getDb } from "@/lib/db";
+import { syncStudentProfile } from "@/lib/profile";
+
+export async function POST(request: NextRequest, { params }: { params: Promise<{ assessmentId: string }> }) {
+  const { data } = await auth.getSession();
+  const user = data?.user;
+  if (!user) return NextResponse.json({ error: "Connectez-vous pour passer cette évaluation." }, { status: 401 });
+  const { assessmentId } = await params;
+  let body: { answers?: Record<string, number> };
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Données invalides." }, { status: 400 }); }
+  if (!body.answers || typeof body.answers !== "object" || Array.isArray(body.answers)) {
+    return NextResponse.json({ error: "Réponses non valides." }, { status: 400 });
+  }
+
+  const profileId = await syncStudentProfile({ id: user.id, email: user.email, name: user.name });
+  const sql = getDb();
+  const assessmentRows = await sql`
+    SELECT a.id, a.passing_score, a.course_id
+    FROM assessments a
+    JOIN enrollments e ON e.course_id = a.course_id AND e.student_id = ${profileId} AND e.status = 'active'
+    JOIN courses c ON c.id = a.course_id AND c.publication_status = 'published'
+    WHERE a.id = ${assessmentId} AND a.is_published = TRUE
+    LIMIT 1
+  `;
+  if (!assessmentRows.length) return NextResponse.json({ error: "Évaluation indisponible ou inscription active requise." }, { status: 404 });
+
+  const questions = await sql`
+    SELECT id, correct_option_index, points, options
+    FROM assessment_questions WHERE assessment_id = ${assessmentId} ORDER BY sort_order, id
+  `;
+  if (!questions.length) return NextResponse.json({ error: "Cette évaluation ne contient pas encore de questions." }, { status: 409 });
+  if (Object.keys(body.answers).length !== questions.length) return NextResponse.json({ error: "Répondez à toutes les questions." }, { status: 400 });
+
+  let earned = 0;
+  let possible = 0;
+  const normalizedAnswers: Record<string, number> = {};
+  for (const question of questions) {
+    const answer = body.answers[question.id];
+    const options = question.options as string[];
+    if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+      return NextResponse.json({ error: "Une réponse sélectionnée n’est pas valide." }, { status: 400 });
+    }
+    normalizedAnswers[question.id] = answer;
+    const points = Number(question.points);
+    possible += points;
+    if (answer === Number(question.correct_option_index)) earned += points;
+  }
+  const score = Math.round((earned / possible) * 10000) / 100;
+  const passed = score >= Number(assessmentRows[0].passing_score ?? 80);
+  const saved = await sql`
+    INSERT INTO assessment_attempts (assessment_id, student_id, score, passed, answers)
+    VALUES (${assessmentId}, ${profileId}, ${score}, ${passed}, ${JSON.stringify(normalizedAnswers)}::jsonb)
+    RETURNING id, score, passed, submitted_at
+  `;
+  return NextResponse.json({ attempt: saved[0], score, passed, passingScore: Number(assessmentRows[0].passing_score ?? 80) }, { status: 201 });
+}
