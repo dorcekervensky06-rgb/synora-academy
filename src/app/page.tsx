@@ -18,6 +18,38 @@ const steps = [
 export default function Home() {
   return (
     <main>
+      <div className="mobile-app">
+        <header className="mobile-header">
+          <a href="#" className="mobile-brand" aria-label="SYNORA Academy, accueil"><Image src="/synora-tech-logo.webp" alt="Logo SYNORA Academy" width={150} height={78} priority /></a>
+          <a className="mobile-notification" href="/student" aria-label="Espace apprenant">♧</a>
+        </header>
+        <section className="mobile-hero"><div className="mobile-hero-copy">
+          <span className="mobile-kicker">APPRENDRE · ÉVOLUER · RÉUSSIR</span>
+          <h1>Construisez votre avenir avec <em>SYNORA Academy.</em></h1>
+          <p>Développez vos compétences et apprenez à votre rythme, où que vous soyez.</p>
+          <a href="/courses" className="mobile-primary">Découvrir les formations <span>→</span></a>
+        </div><div className="mobile-hero-art" aria-hidden="true"><div className="mobile-art-orbit"></div><div className="mobile-art-book">✦</div><div className="mobile-art-cap">◆</div><span className="mobile-art-caption">LE SAVOIR EN MOUVEMENT</span></div></section>
+        <section className="mobile-stats" aria-label="Les repères SYNORA Academy">
+          <article><strong>6</strong><span>Domaines de formation</span></article><article><strong>80 %</strong><span>Seuil de réussite</span></article><article><strong>100 %</strong><span>À votre rythme</span></article>
+        </section>
+        <section className="mobile-section"><div className="mobile-section-heading"><div><span>EXPLOREZ</span><h2>Nos domaines de formation</h2></div><a href="/courses">Tout voir →</a></div>
+          <div className="mobile-domain-grid">
+            <a href="/courses"><span className="domain-icon">⌘</span><strong>Informatique & numérique</strong><small>Créer et innover</small><b>›</b></a>
+            <a href="/courses"><span className="domain-icon">▥</span><strong>Données & recherche</strong><small>Analyser et comprendre</small><b>›</b></a>
+            <a href="/courses"><span className="domain-icon">◈</span><strong>Sciences humaines & sociales</strong><small>Comprendre la société</small><b>›</b></a>
+            <a href="/courses"><span className="domain-icon">▣</span><strong>Entrepreneuriat & management</strong><small>Entreprendre et gérer</small><b>›</b></a>
+            <a href="/courses"><span className="domain-icon">◎</span><strong>Langues & communication</strong><small>Communiquer sans frontières</small><b>›</b></a>
+            <a href="/courses"><span className="domain-icon">✧</span><strong>Développement professionnel</strong><small>Faire évoluer sa carrière</small><b>›</b></a>
+          </div>
+        </section>
+        <section className="mobile-student-card"><div><span>VOTRE ESPACE PERSONNEL</span><h2>Mon espace apprenant</h2><p>Retrouvez vos formations, suivez votre progression et consultez vos ressources.</p><a href="/student">Accéder à mon espace <b>→</b></a></div><div className="mobile-student-symbol" aria-hidden="true">✦</div></section>
+        <section className="mobile-benefits"><div className="mobile-benefits-icon">✦</div><div><h2>Pourquoi choisir SYNORA Academy ?</h2><p>✓ Des ressources pour apprendre et progresser</p><p>✓ Des formations structurées et accessibles</p><p>✓ Un parcours adapté à votre rythme</p></div></section>
+        <footer className="mobile-footer"><Image src="/synora-tech-logo.webp" alt="SYNORA Academy" width={120} height={62} /><p>Apprendre. Évoluer. Réussir.</p><small>© {new Date().getFullYear()} SYNORA Tech. Tous droits réservés.</small></footer>
+        <nav className="mobile-bottom-nav" aria-label="Navigation principale">
+          <a href="/" className="active"><span>⌂</span>Accueil</a><a href="/courses"><span>▤</span>Formations</a><a href="/student"><span>▶</span>Mon espace</a><a href="/student"><span>✧</span>Certificats</a><a href="/auth/sign-in"><span>☰</span>Connexion</a>
+        </nav>
+      </div>
+      <div className="desktop-site">
       <header className="topbar"><a className="brand brand-with-logo" href="#" aria-label="SYNORA Academy"><Image src="/synora-tech-logo.webp" alt="SYNORA Tech" width={140} height={75} priority className="brand-logo" /><span className="brand-subtitle">ACADEMY</span></a><nav><a href="#formations">Formations</a><a href="#fonctionnement">Comment ça marche</a><a href="#certification">Certification</a></nav><a className="nav-cta" href="#formations">Explorer les cours <span>↗</span></a></header>
       <section className="hero"><div className="hero-glow" /><div className="hero-copy"><div className="eyebrow"><span /> UNE NOUVELLE FAÇON D’APPRENDRE</div><h1>Le savoir ouvre<br/>de <em>nouvelles voies.</em></h1><p className="hero-text">Développez vos compétences, approfondissez vos connaissances et construisez votre avenir avec SYNORA Academy.</p><div className="hero-actions"><a className="primary-btn" href="#formations">Découvrir les formations <span>→</span></a><a className="text-btn" href="#fonctionnement">Découvrir la plateforme</a></div><div className="hero-note"><span className="note-line" /> Une initiative éducative de SYNORA Tech · Haïti</div></div><div className="hero-visual"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="visual-card"><div className="visual-top"><span className="live-dot"/> VOTRE ESPACE D’APPRENTISSAGE</div><div className="visual-symbol">S<span>.</span></div><div className="visual-title">Apprendre.<br/><strong>Évoluer.</strong></div><div className="visual-bottom"><span>FORMATION EN LIGNE</span><span>01 — 06</span></div></div><div className="floating-tag tag-top">Savoir accessible</div><div className="floating-tag tag-bottom">Votre prochain chapitre commence ici.</div></div></section>
       <section className="trust-strip"><span>APPRENDRE</span><i>✳</i><span>PRATIQUER</span><i>✳</i><span>PROGRESSER</span><i>✳</i><span>CERTIFIER</span></section>
@@ -25,6 +57,7 @@ export default function Home() {
       <section className="process-section" id="fonctionnement"><div className="section"><div className="eyebrow light-eyebrow">VOTRE PARCOURS</div><div className="section-heading process-heading"><h2>Apprendre avec méthode.<br/><em>Progresser avec confiance.</em></h2><p>Un parcours simple, structuré et orienté vers l’acquisition de compétences.</p></div><div className="steps-grid">{steps.map(([n,t,d])=><article className="step-card" key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>
       <section className="certificate-section" id="certification"><div className="certificate-panel"><div><div className="eyebrow">VALORISEZ VOS ACQUIS</div><h2>Votre travail mérite<br/>une <em>reconnaissance.</em></h2><p>Pour les formations éligibles, le certificat SYNORA est délivré après validation des exigences pédagogiques et paiement des frais applicables.</p></div><div className="certificate-rule"><div className="rule-item"><span>NOTE MINIMALE</span><strong>80<span>/100</span></strong></div><div className="rule-divider"/><div className="rule-item"><span>FRAIS PAR DÉFAUT</span><strong>250 <small>GDS</small></strong></div><p>Les critères et les frais peuvent varier selon les conditions propres à chaque formation et les accords avec les partenaires.</p></div></div></section>
       <footer><a className="brand footer-brand brand-with-logo" href="#" aria-label="SYNORA Academy"><Image src="/synora-tech-logo.webp" alt="SYNORA Tech" width={112} height={60} className="brand-logo" /><span className="brand-subtitle">ACADEMY</span></a><p>Le savoir en mouvement.</p><span className="footer-copy">© {new Date().getFullYear()} SYNORA Tech. Tous droits réservés.</span></footer>
+      </div>
     </main>
   );
 }
