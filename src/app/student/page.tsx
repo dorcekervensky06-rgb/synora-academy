@@ -16,6 +16,14 @@ type EnrollmentRow = {
   completed_lessons: number;
 };
 
+type CertificateRow = {
+  certificate_code: string;
+  recipient_name: string;
+  course_title: string;
+  issued_at: string;
+  verification_status: string;
+};
+
 export default async function StudentPage() {
   const { data } = await auth.getSession();
   const user = data?.user;
@@ -35,6 +43,13 @@ export default async function StudentPage() {
     GROUP BY e.id, c.title, c.slug, e.status
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
+  const certificates = await sql`
+    SELECT c.certificate_code, c.recipient_name, c.course_title, c.issued_at, c.verification_status
+    FROM certificates c
+    JOIN enrollments e ON e.id = c.enrollment_id
+    WHERE e.student_id = ${profileId}
+    ORDER BY c.issued_at DESC
+  ` as unknown as CertificateRow[];
 
   return <main className="subpage">
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions"><Link className="nav-cta" href="/courses">Catalogue ↗</Link><SignOutButton /></div></header>
@@ -45,7 +60,7 @@ export default async function StudentPage() {
       <div className="dashboard-grid">
         <article><span>FORMATIONS</span><strong>{enrollments.length}</strong><p>Formations auxquelles vous êtes inscrit.</p></article>
         <article><span>LEÇONS TERMINÉES</span><strong>{enrollments.reduce((sum, item) => sum + item.completed_lessons, 0)}</strong><p>Leçons validées dans vos parcours.</p></article>
-        <article><span>CERTIFICATS</span><strong>—</strong><p>Les certificats vérifiables seront affichés ici.</p></article>
+        <article><span>CERTIFICATS</span><strong>{certificates.length}</strong><p>Certificats enregistrés à votre nom.</p></article>
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES FORMATIONS</div><h2>Mon apprentissage</h2>
         {enrollments.length ? enrollments.map(item => {
@@ -53,7 +68,10 @@ export default async function StudentPage() {
           return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_lessons}/{item.total_lessons} leçons · {percent}%</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
         }) : <div className="empty-state"><h2>Vous n’êtes inscrit à aucune formation.</h2><p>Parcourez le catalogue et choisissez votre premier parcours d’apprentissage.</p><Link className="primary-btn" href="/courses">Explorer le catalogue <span>→</span></Link></div>}
       </div>
-      <div className="notice">Connecté avec {user.email}. Les fonctions de validation des leçons et les certificats seront ajoutés dans les prochaines étapes.</div>
+      <div className="admin-course-list"><div className="eyebrow">MES CERTIFICATS</div><h2>Certificats obtenus</h2>
+        {certificates.length ? certificates.map(certificate => <article key={certificate.certificate_code}><div><strong>{certificate.course_title}</strong><small>{certificate.recipient_name} · {new Date(certificate.issued_at).toLocaleDateString("fr-FR")} · {certificate.verification_status === "valid" ? "Valide" : "Révoqué"}</small></div><Link className="small-action" href={`/certificates/${certificate.certificate_code}`}>Vérifier</Link></article>) : <p>Aucun certificat n’est encore associé à votre compte.</p>}
+      </div>
+      <div className="notice">Connecté avec {user.email}. Les certificats affichés proviennent des enregistrements officiels de la base de données SYNORA Academy.</div>
     </section>
   </main>;
 }
