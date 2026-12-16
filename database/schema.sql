@@ -124,12 +124,24 @@ CREATE TABLE IF NOT EXISTS assessments (
   is_published BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE IF NOT EXISTS assessment_questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  question_text TEXT NOT NULL,
+  options JSONB NOT NULL CHECK (jsonb_typeof(options) = 'array' AND jsonb_array_length(options) BETWEEN 2 AND 6),
+  correct_option_index INTEGER NOT NULL CHECK (correct_option_index >= 0),
+  points NUMERIC(7,2) NOT NULL DEFAULT 1 CHECK (points > 0),
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS assessment_attempts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
   student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   score NUMERIC(5,2) NOT NULL CHECK (score BETWEEN 0 AND 100),
   passed BOOLEAN NOT NULL,
+  answers JSONB NOT NULL DEFAULT '{}'::jsonb,
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -160,6 +172,7 @@ CREATE TABLE IF NOT EXISTS certificates (
 CREATE INDEX IF NOT EXISTS idx_courses_status_category ON courses(publication_status, category_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
 CREATE INDEX IF NOT EXISTS idx_lessons_module_order ON lessons(module_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_assessment_questions_order ON assessment_questions(assessment_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_attempts_student_assessment ON assessment_attempts(student_id, assessment_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_certificates_code ON certificates(certificate_code);
 
