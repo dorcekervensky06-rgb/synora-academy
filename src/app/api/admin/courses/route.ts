@@ -70,10 +70,10 @@ export async function PATCH(request: NextRequest) {
       SELECT COUNT(*)::int AS lesson_count
       FROM lessons l
       JOIN course_modules m ON m.id = l.module_id
-      WHERE m.course_id = ${body.id}
+      WHERE m.course_id = ${body.id} AND l.is_published = TRUE
     `;
     if (contentRows[0].lesson_count < 1) {
-      return NextResponse.json({ error: "Ajoutez au moins un module et une leçon avant de publier cette formation." }, { status: 409 });
+      return NextResponse.json({ error: "Publiez au moins une leçon avant de publier cette formation." }, { status: 409 });
     }
   }
   if (body.status === "published" && course.delivery_type !== "synora" &&
