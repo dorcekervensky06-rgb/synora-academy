@@ -3,17 +3,19 @@ import { requireAdmin } from "@/lib/admin";
 import { getDb } from "@/lib/db";
 import { AdminCourseManager } from "@/components/admin-course-manager";
 import { AdminContentManager } from "@/components/admin-content-manager";
+import { AdminAssessmentManager } from "@/components/admin-assessment-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const user = await requireAdmin();
   const sql = getDb();
-  const [categories, courses, rawModules, lessons] = await Promise.all([
+  const [categories, courses, rawModules, lessons, assessments] = await Promise.all([
     sql`SELECT id, name FROM categories WHERE is_active = TRUE ORDER BY sort_order, name`,
     sql`SELECT id, title, slug, publication_status, passing_score, certificate_fee_gds FROM courses ORDER BY created_at DESC LIMIT 100`,
     sql`SELECT id, course_id, title, description, sort_order FROM course_modules ORDER BY course_id, sort_order`,
     sql`SELECT id, module_id, title, content_type, content_url, body, duration_minutes, is_required, is_published, sort_order FROM lessons ORDER BY module_id, sort_order`,
+    sql`SELECT id, course_id, title, assessment_type, passing_score, is_required, is_published FROM assessments ORDER BY title`,
   ]);
 
   const modules = rawModules.map(module => ({
@@ -36,6 +38,10 @@ export default async function AdminPage() {
       <AdminContentManager
         courses={courses.map(course => ({ id: course.id as string, title: course.title as string }))}
         initialModules={modules as {id:string;course_id:string;title:string;description:string|null;lessons:{id:string;module_id:string;title:string;content_type:string;content_url:string|null;body:string|null;duration_minutes:number|null;is_published:boolean}[]}[]}
+      />
+      <AdminAssessmentManager
+        courses={courses.map(course => ({ id: course.id as string, title: course.title as string }))}
+        initialAssessments={assessments as {id:string;course_id:string;title:string;assessment_type:string;passing_score:number|null;is_required:boolean;is_published:boolean}[]}
       />
       <div className="notice">Accès réservé aux rôles admin et super_admin. Les nouveaux cours et leçons sont créés en brouillon. Les cours partenaires exigent une autorisation écrite de diffusion.</div>
     </section>
