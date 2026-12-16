@@ -2,11 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient, emailOtp } from "@/lib/auth/client";
 
 type Mode = "sign-in" | "sign-up" | "verify";
 
 export default function SignInPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,7 +37,7 @@ export default function SignInPage() {
             return;
           }
         }
-        window.location.assign("/student");
+        router.replace("/student");
         return;
       }
 
@@ -58,7 +60,7 @@ export default function SignInPage() {
         setMode("verify");
         setMessage("Un code de vérification a été envoyé à votre adresse e-mail.");
       } else {
-        window.location.assign("/student");
+        router.replace("/student");
       }
     } catch {
       setMessage("Une erreur est survenue. Vérifiez les informations et réessayez.");
