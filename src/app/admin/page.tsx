@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { getDb } from "@/lib/db";
 import { AdminCourseManager } from "@/components/admin-course-manager";
@@ -21,7 +22,7 @@ export default async function AdminPage() {
   }));
 
   return <main className="subpage">
-    <header className="topbar"><a className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><div className="header-actions"><a className="nav-cta" href="/">Site public ↗</a></div></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions"><Link className="nav-cta" href="/">Site public ↗</Link></div></header>
     <section className="subpage-content">
       <div className="eyebrow">ADMINISTRATION SÉCURISÉE</div>
       <h1>Piloter SYNORA <em>Academy.</em></h1>
