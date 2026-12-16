@@ -133,6 +133,7 @@ export function AdminAssessmentManager({
                 {item.is_published ? "Dépublier" : "Publier"}
               </button>
             </div>
+            <AssessmentQuestionEditor assessmentId={item.id} />
           </article>
         )) : <p>Aucune évaluation créée.</p>}
       </div>
