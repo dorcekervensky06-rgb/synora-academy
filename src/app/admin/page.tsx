@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const areas = [
   ["Catalogue", "Créer et organiser les cours, catégories et parcours."],
@@ -27,5 +28,5 @@ export default async function AdminPage() {
     LIMIT 1
   `;
   if (!roles.length) redirect("/student");
-  return <main className="subpage"><header className="topbar"><a className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><a className="nav-cta" href="/">Site public ↗</a></header><section className="subpage-content"><div className="eyebrow">ADMINISTRATION SÉCURISÉE</div><h1>Piloter SYNORA <em>Academy.</em></h1><p className="sublead">Bienvenue dans l’espace de gestion. Les opérations pédagogiques seront activées progressivement.</p><div className="admin-grid">{areas.map(([title,desc],i)=><article key={title}><span>0{i+1}</span><h2>{title}</h2><p>{desc}</p><b>Module en préparation</b></article>)}</div><div className="notice">Votre rôle administrateur a été vérifié côté serveur.</div></section></main>;
+  return <main className="subpage"><header className="topbar"><a className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></a><div className="header-actions"><a className="nav-cta" href="/">Site public ↗</a><SignOutButton /></div></header><section className="subpage-content"><div className="eyebrow">ADMINISTRATION SÉCURISÉE</div><h1>Piloter SYNORA <em>Academy.</em></h1><p className="sublead">Bienvenue dans l’espace de gestion. Les opérations pédagogiques seront activées progressivement.</p><div className="admin-grid">{areas.map(([title,desc],i)=><article key={title}><span>0{i+1}</span><h2>{title}</h2><p>{desc}</p><b>Module en préparation</b></article>)}</div><div className="notice">Votre rôle administrateur a été vérifié côté serveur.</div></section></main>;
 }
