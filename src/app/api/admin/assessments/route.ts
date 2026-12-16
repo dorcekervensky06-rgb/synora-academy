@@ -47,6 +47,15 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Identifiant ou statut invalide." }, { status: 400 });
   }
   const sql = getDb();
+  if (body.isPublished) {
+    const questionRows = await sql`
+      SELECT COUNT(*)::int AS question_count
+      FROM assessment_questions WHERE assessment_id = ${body.assessmentId}
+    `;
+    if (Number(questionRows[0]?.question_count ?? 0) < 1) {
+      return NextResponse.json({ error: "Ajoutez au moins une question avant de publier cette évaluation." }, { status: 409 });
+    }
+  }
   const rows = await sql`
     UPDATE assessments SET is_published = ${body.isPublished}
     WHERE id = ${body.assessmentId}
