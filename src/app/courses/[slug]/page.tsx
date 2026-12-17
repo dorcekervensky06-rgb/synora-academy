@@ -7,14 +7,14 @@ import { syncStudentProfile } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
-type Course = { id:string; slug:string; title:string; summary:string|null; description:string|null; language:string; level:string; estimated_hours:number|null; passing_score:number; certificate_fee_gds:number; instructor_name:string|null; instructor_title:string|null; instructor_bio:string|null; instructor_expertise:string|null; instructor_qualifications:string|null };
+type Course = { id:string; instructor_id:string|null; slug:string; title:string; summary:string|null; description:string|null; language:string; level:string; estimated_hours:number|null; passing_score:number; certificate_fee_gds:number; instructor_name:string|null; instructor_title:string|null; instructor_bio:string|null; instructor_expertise:string|null; instructor_qualifications:string|null };
 type Module = { id:string; title:string; description:string|null; lessons:{id:string;title:string;content_type:string;duration_minutes:number|null}[] };
 
 export default async function CourseDetailPage({ params }: { params: Promise<{slug:string}> }) {
   const { slug } = await params;
   const sql = getDb();
   const rows = await sql`
-    SELECT c.id,c.slug,c.title,c.summary,c.description,c.language,c.level,c.estimated_hours,c.passing_score,c.certificate_fee_gds,
+    SELECT c.id,c.instructor_id,c.slug,c.title,c.summary,c.description,c.language,c.level,c.estimated_hours,c.passing_score,c.certificate_fee_gds,
            p.full_name AS instructor_name,p.professional_title AS instructor_title,p.bio AS instructor_bio,
            p.expertise AS instructor_expertise,p.qualifications AS instructor_qualifications
     FROM courses c
@@ -55,7 +55,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
       <p className="sublead">{course.summary || course.description || "Découvrez le programme de cette formation."}</p>
       <div className="course-meta"><span>{course.language.toUpperCase()}</span><span>{course.level === "beginner" ? "Débutant" : course.level === "intermediate" ? "Intermédiaire" : course.level === "advanced" ? "Avancé" : "Tous niveaux"}</span>{course.estimated_hours ? <span>{course.estimated_hours} heures</span> : null}<span>Note minimale : {course.passing_score}%</span><span>Certificat : {course.certificate_fee_gds} GDS</span></div>
       {user ? <EnrollButton courseId={course.id}/> : <Link className="primary-btn" href="/auth/sign-in">Connectez-vous pour vous inscrire <span>→</span></Link>}
-      {course.instructor_name ? <section className="admin-course-list instructor-public-profile" aria-labelledby="instructor-profile-title"><div className="eyebrow">ÉQUIPE PÉDAGOGIQUE</div><h2 id="instructor-profile-title">Votre formateur</h2><article className="module-editor-card"><div className="module-editor-heading"><div><strong>{course.instructor_name}</strong>{course.instructor_title ? <small>{course.instructor_title}</small> : null}</div><span className="status-pill">Formateur SYNORA</span></div>{course.instructor_bio ? <p>{course.instructor_bio}</p> : null}{course.instructor_expertise ? <p><strong>Domaines d’expertise :</strong> {course.instructor_expertise}</p> : null}{course.instructor_qualifications ? <p><strong>Diplômes et qualifications :</strong> {course.instructor_qualifications}</p> : null}</article></section> : null}
+      {course.instructor_name ? <section className="admin-course-list instructor-public-profile" aria-labelledby="instructor-profile-title"><div className="eyebrow">ÉQUIPE PÉDAGOGIQUE</div><h2 id="instructor-profile-title">Votre formateur</h2><article className="module-editor-card"><div className="module-editor-heading"><div><strong>{course.instructor_name}</strong>{course.instructor_title ? <small>{course.instructor_title}</small> : null}{course.instructor_id ? <Link className="small-action" href={`/instructors/${course.instructor_id}`}>Voir le profil complet →</Link> : null}</div><span className="status-pill">Formateur SYNORA</span></div>{course.instructor_bio ? <p>{course.instructor_bio}</p> : null}{course.instructor_expertise ? <p><strong>Domaines d’expertise :</strong> {course.instructor_expertise}</p> : null}{course.instructor_qualifications ? <p><strong>Diplômes et qualifications :</strong> {course.instructor_qualifications}</p> : null}</article></section> : null}
       <div className="admin-course-list"><div className="eyebrow">PROGRAMME</div><h2>Modules et leçons</h2>
         {modules.length ? modules.map((module,index)=><article className="module-editor-card" key={module.id}><div className="module-editor-heading"><div><strong>{index+1}. {module.title}</strong><small>{module.description || ""}</small></div><span className="status-pill">{module.lessons.length} leçon(s)</span></div>{module.lessons.map(lesson=><Link className="lesson-row" key={lesson.id} href={`/learn/${course.slug}/${lesson.id}`}><span>{lesson.title}</span><small>{lesson.content_type}{lesson.duration_minutes ? ` · ${lesson.duration_minutes} min` : ""} →</small></Link>)}</article>) : <p>Le programme détaillé sera publié prochainement.</p>}
       </div>
