@@ -34,11 +34,11 @@ export default async function AssessmentPage({ params }: { params: Promise<{ ass
   ` as unknown as Question[];
 
   return <main className="subpage">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href={`/courses/${assessment.course_slug}`}>Retour au cours ↗</Link></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><span className="nav-cta">Évaluation en cours</span></header>
     <section className="subpage-content">
       <div className="eyebrow">ÉVALUATION · {assessment.course_title}</div>
       <h1>{assessment.title}</h1>
-      <p className="sublead">Répondez à toutes les questions. Le résultat sera calculé côté serveur et enregistré dans votre dossier.</p>
+      <p className="sublead">Répondez à toutes les questions. Le résultat sera calculé côté serveur et enregistré dans votre dossier. Quitter ou actualiser cette page invalide votre tentative.</p>
       <div className="course-meta"><span>{questions.length} question(s)</span><span>Seuil de réussite : {assessment.passing_score ?? 80}%</span></div>
       {questions.length ? <AssessmentPlayer assessmentId={assessment.id} questions={questions} passingScore={Number(assessment.passing_score ?? 80)} /> : <div className="notice">Cette évaluation ne contient pas encore de questions.</div>}
     </section>
