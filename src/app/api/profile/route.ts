@@ -4,10 +4,10 @@ import { getDb } from "@/lib/db";
 
 const languages = new Set(["fr", "ht", "en", "es"]);
 
-async function currentProfile() {
+export async function GET() {
   const { data } = await auth.getSession();
   const user = data?.user;
-  if (!user) return null;
+  if (!user) return NextResponse.json({ error: "Session requise." }, { status: 401 });
   const sql = getDb();
   const rows = await sql`
     SELECT id, email, full_name, preferred_language
@@ -15,13 +15,8 @@ async function currentProfile() {
     WHERE auth_user_id = ${user.id} AND status = 'active'
     LIMIT 1
   `;
-  return rows[0] ?? null;
-}
-
-export async function GET() {
-  const profile = await currentProfile();
-  if (!profile) return NextResponse.json({ error: "Session requise." }, { status: 401 });
-  return NextResponse.json({ profile });
+  if (!rows.length) return NextResponse.json({ error: "Profil introuvable." }, { status: 404 });
+  return NextResponse.json({ profile: rows[0] });
 }
 
 export async function PUT(request: NextRequest) {
@@ -29,16 +24,14 @@ export async function PUT(request: NextRequest) {
   const user = data?.user;
   if (!user) return NextResponse.json({ error: "Session requise." }, { status: 401 });
 
-  let body: { fullName?: string; preferredLanguage?: string };
+  let body: { preferredLanguage?: string; fullName?: string };
   try { body = await request.json(); } catch {
     return NextResponse.json({ error: "Données invalides." }, { status: 400 });
   }
-
-  const fullName = body.fullName?.trim();
-  const preferredLanguage = body.preferredLanguage;
-  if (!fullName || fullName.length < 2 || fullName.length > 120) {
-    return NextResponse.json({ error: "Le nom doit contenir entre 2 et 120 caractères." }, { status: 400 });
+  if ("fullName" in body) {
+    return NextResponse.json({ error: "Le nom du compte est définitif après l’inscription et ne peut pas être modifié." }, { status: 403 });
   }
+  const preferredLanguage = body.preferredLanguage;
   if (!preferredLanguage || !languages.has(preferredLanguage)) {
     return NextResponse.json({ error: "Choisissez une langue valide." }, { status: 400 });
   }
@@ -46,9 +39,7 @@ export async function PUT(request: NextRequest) {
   const sql = getDb();
   const rows = await sql`
     UPDATE profiles
-    SET full_name = ${fullName},
-        preferred_language = ${preferredLanguage},
-        updated_at = NOW()
+    SET preferred_language = ${preferredLanguage}, updated_at = NOW()
     WHERE auth_user_id = ${user.id} AND status = 'active'
     RETURNING id, email, full_name, preferred_language
   `;
