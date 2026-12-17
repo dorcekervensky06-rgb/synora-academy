@@ -26,6 +26,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   `;
   if (!assessmentRows.length) return NextResponse.json({ error: "Évaluation indisponible ou inscription active requise." }, { status: 404 });
 
+  const sessionRows = await sql`
+    SELECT id FROM assessment_attempt_sessions
+    WHERE assessment_id = ${assessmentId}
+      AND student_id = ${profileId}
+      AND status = 'in_progress'
+    LIMIT 1
+  `;
+  if (!sessionRows.length) {
+    return NextResponse.json({ error: "Aucune tentative active. L’évaluation a peut-être été quittée ou déjà soumise." }, { status: 409 });
+  }
+
   const questions = await sql`
     SELECT id, correct_option_index, points, options
     FROM assessment_questions WHERE assessment_id = ${assessmentId} ORDER BY sort_order, id
@@ -51,8 +62,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const passed = score >= Number(assessmentRows[0].passing_score ?? 80);
   const saved = await sql`
     INSERT INTO assessment_attempts (assessment_id, student_id, score, passed, answers)
-    VALUES (${assessmentId}, ${profileId}, ${score}, ${passed}, ${JSON.stringify(normalizedAnswers)}::jsonb)
+    SELECT ${assessmentId}, ${profileId}, ${score}, ${passed}, ${JSON.stringify(normalizedAnswers)}::jsonb
+    WHERE EXISTS (
+      SELECT 1 FROM assessment_attempt_sessions
+      WHERE id = ${sessionRows[0].id} AND status = 'in_progress'
+    )
     RETURNING id, score, passed, submitted_at
+  `;
+  if (!saved.length) return NextResponse.json({ error: "La tentative n’est plus active." }, { status: 409 });
+  await sql`
+    UPDATE assessment_attempt_sessions
+    SET status = 'submitted', submitted_at = NOW()
+    WHERE id = ${sessionRows[0].id} AND status = 'in_progress'
   `;
   return NextResponse.json({ attempt: saved[0], score, passed, passingScore: Number(assessmentRows[0].passing_score ?? 80) }, { status: 201 });
 }
