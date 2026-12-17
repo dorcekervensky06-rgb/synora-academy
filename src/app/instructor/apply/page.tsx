@@ -23,7 +23,7 @@ export default async function InstructorApplyPage() {
   if (!rows.length) redirect("/student");
   if (rows[0].is_instructor) redirect("/instructor");
   const applications = await sql`
-    SELECT status, submitted_at, review_note
+    SELECT status, submitted_at, reviewed_at, review_note
     FROM instructor_applications
     WHERE profile_id = ${rows[0].id}
     ORDER BY submitted_at DESC LIMIT 1
@@ -36,9 +36,9 @@ export default async function InstructorApplyPage() {
       <div className="eyebrow">REJOINDRE L’ÉQUIPE PÉDAGOGIQUE</div>
       <h1>Devenir <em>formateur.</em></h1>
       <p className="sublead">Présentez votre parcours et vos compétences. L’accès formateur est accordé uniquement après examen et approbation par l’administration.</p>
-      {application?.status === "pending" ? <div className="notice">Votre candidature est en cours d’examen depuis le {new Date(application.submitted_at).toLocaleDateString("fr-FR")}.</div> :
+      {application?.status === "pending" ? <div className="notice">Votre candidature est en cours d’examen depuis le {new Date(application.submitted_at).toLocaleDateString("fr-FR")}. Vous serez informé de la décision dans cet espace.</div> :
        application?.status === "approved" ? <div className="notice">Votre candidature a été approuvée. Accédez à votre espace formateur.</div> :
-       <><InstructorApplicationForm />{application?.status === "rejected" && <p className="notice">Votre précédente candidature n’a pas été retenue. Vous pouvez soumettre une nouvelle candidature.</p>}</>}
+       <>{application?.status === "rejected" && <div className="notice"><strong>Décision : candidature non retenue.</strong>{application.reviewed_at && <p>Décision prise le {new Date(application.reviewed_at).toLocaleDateString("fr-FR")}.</p>}{application.review_note && <p>Retour de l’administration : {application.review_note}</p>}<p>Vous pouvez soumettre une nouvelle candidature après avoir pris connaissance de ce retour.</p></div>}<InstructorApplicationForm /></>}
     </section>
   </main>;
 }
