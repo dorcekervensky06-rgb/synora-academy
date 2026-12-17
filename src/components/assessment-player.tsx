@@ -9,62 +9,61 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
 }) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [started, setStarted] = useState(false);
   const [locked, setLocked] = useState(false);
   const [result, setResult] = useState<{ score: number; passed: boolean } | null>(null);
-  const [message, setMessage] = useState("Ouverture sécurisée de l’évaluation…");
+  const [message, setMessage] = useState("");
   const startRequested = useRef(false);
   const submitting = useRef(false);
 
-  useEffect(() => {
-    if (startRequested.current) return;
+  async function begin() {
+    if (startRequested.current || starting || locked) return;
     startRequested.current = true;
-    let active = true;
-
-    fetch(`/api/assessments/${assessmentId}/attempts/start`, { method: "POST" })
-      .then(async response => {
-        const data = await response.json();
-        if (!active) return;
-        if (!response.ok) {
-          setLocked(true);
-          setMessage(data.error || "Cette évaluation n’est plus accessible.");
-          return;
-        }
-        setStarted(true);
-        setMessage("");
-      })
-      .catch(() => {
-        if (!active) return;
+    setStarting(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/assessments/${assessmentId}/attempts/start`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) {
         setLocked(true);
-        setMessage("Impossible d’ouvrir une tentative sécurisée. Rechargez uniquement après avoir contacté votre professeur.");
-      });
+        setMessage(data.error || "Cette évaluation n’est plus accessible.");
+        return;
+      }
+      setStarted(true);
+    } catch {
+      startRequested.current = false;
+      setMessage("Impossible d’ouvrir une tentative sécurisée. Réessayez ou contactez votre professeur.");
+    } finally {
+      setStarting(false);
+    }
+  }
 
+  useEffect(() => {
+    if (!started) return;
     const forfeit = () => {
-      if (!started || submitting.current) return;
+      if (submitting.current) return;
       const url = `/api/assessments/${assessmentId}/attempts/forfeit`;
       if (!navigator.sendBeacon?.(url)) {
         void fetch(url, { method: "POST", keepalive: true, credentials: "same-origin" });
       }
     };
-    const onPageHide = () => forfeit();
-    const onBeforeUnload = () => forfeit();
     const blockClipboard = (event: Event) => event.preventDefault();
     const blockShortcuts = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && ["a", "c", "x", "v", "p", "s"].includes(event.key.toLowerCase())) {
         event.preventDefault();
       }
     };
-    window.addEventListener("pagehide", onPageHide);
-    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("pagehide", forfeit);
+    window.addEventListener("beforeunload", forfeit);
     document.addEventListener("copy", blockClipboard);
     document.addEventListener("cut", blockClipboard);
     document.addEventListener("paste", blockClipboard);
     document.addEventListener("contextmenu", blockClipboard);
     document.addEventListener("keydown", blockShortcuts);
     return () => {
-      active = false;
-      window.removeEventListener("pagehide", onPageHide);
-      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("pagehide", forfeit);
+      window.removeEventListener("beforeunload", forfeit);
       document.removeEventListener("copy", blockClipboard);
       document.removeEventListener("cut", blockClipboard);
       document.removeEventListener("paste", blockClipboard);
@@ -104,8 +103,12 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
     <p>{result.passed ? "Évaluation réussie. Votre résultat est enregistré dans votre dossier apprenant." : `Le seuil de réussite est de ${passingScore}%. Consultez votre professeur pour la suite.`}</p>
   </section>;
 
-  if (locked || !started) return <section className="assessment-player" aria-live="polite">
-    <p className="auth-message" role="alert">{message}</p>
+  if (!started) return <section className="assessment-player" aria-live="polite">
+    {message && <p className="auth-message" role="alert">{message}</p>}
+    {!locked && <button className="primary-btn auth-submit" type="button" disabled={starting} onClick={begin}>
+      {starting ? "Préparation de votre tentative…" : "Commencer l’évaluation"} <span>→</span>
+    </button>}
+    {locked && <p className="auth-message" role="alert">Cette tentative est verrouillée. Contactez votre professeur.</p>}
   </section>;
 
   return <section className="assessment-player assessment-no-copy" onCopy={event => event.preventDefault()}
