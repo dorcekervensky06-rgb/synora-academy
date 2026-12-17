@@ -145,6 +145,17 @@ CREATE TABLE IF NOT EXISTS assessment_attempts (
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS assessment_attempt_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','submitted','forfeited')),
+  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  submitted_at TIMESTAMPTZ,
+  forfeited_at TIMESTAMPTZ,
+  UNIQUE (assessment_id, student_id)
+);
+
 CREATE TABLE IF NOT EXISTS certificate_payments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID NOT NULL REFERENCES enrollments(id) ON DELETE RESTRICT,
@@ -175,6 +186,7 @@ CREATE INDEX IF NOT EXISTS idx_lessons_module_order ON lessons(module_id, sort_o
 CREATE INDEX IF NOT EXISTS idx_assessment_questions_order ON assessment_questions(assessment_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_attempts_student_assessment ON assessment_attempts(student_id, assessment_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_certificates_code ON certificates(certificate_code);
+CREATE INDEX IF NOT EXISTS idx_assessment_sessions_student ON assessment_attempt_sessions(student_id, status);
 
 INSERT INTO roles(code,label) VALUES
  ('student','Étudiant'),('instructor','Formateur'),('admin','Administrateur'),('super_admin','Super administrateur')
