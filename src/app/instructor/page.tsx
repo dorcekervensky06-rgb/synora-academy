@@ -35,7 +35,7 @@ export default async function InstructorPage() {
   `;
 
   return <main className="subpage">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href="/student">Espace apprenant</Link></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions"><Link className="nav-cta" href="/instructor/profile">Mon profil formateur ↗</Link><Link className="nav-cta" href="/student">Espace apprenant</Link></div></header>
     <section className="subpage-content">
       <div className="eyebrow">ESPACE FORMATEUR</div>
       <h1>Gérer vos <em>évaluations.</em></h1>
