@@ -48,6 +48,11 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
         void fetch(url, { method: "POST", keepalive: true, credentials: "same-origin" });
       }
     };
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("a[href]")) forfeit();
+    };
+    const onPopState = () => forfeit();
     const blockClipboard = (event: Event) => event.preventDefault();
     const blockShortcuts = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && ["a", "c", "x", "v", "p", "s"].includes(event.key.toLowerCase())) {
@@ -56,6 +61,8 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
     };
     window.addEventListener("pagehide", forfeit);
     window.addEventListener("beforeunload", forfeit);
+    window.addEventListener("popstate", onPopState);
+    document.addEventListener("click", onDocumentClick, true);
     document.addEventListener("copy", blockClipboard);
     document.addEventListener("cut", blockClipboard);
     document.addEventListener("paste", blockClipboard);
@@ -64,6 +71,8 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
     return () => {
       window.removeEventListener("pagehide", forfeit);
       window.removeEventListener("beforeunload", forfeit);
+      window.removeEventListener("popstate", onPopState);
+      document.removeEventListener("click", onDocumentClick, true);
       document.removeEventListener("copy", blockClipboard);
       document.removeEventListener("cut", blockClipboard);
       document.removeEventListener("paste", blockClipboard);
