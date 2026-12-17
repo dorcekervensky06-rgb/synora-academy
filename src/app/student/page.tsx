@@ -60,7 +60,7 @@ export default async function StudentPage() {
   ` as unknown as CertificateRow[];
 
   return <main className="subpage">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions">{canManageAssessments && <Link className="nav-cta" href={roleRows[0]?.is_admin ? "/admin" : "/instructor"}>{roleRows[0]?.is_admin ? "Administration ↗" : "Espace formateur ↗"}</Link>}<Link className="nav-cta" href="/profile">Mon profil ↗</Link><Link className="nav-cta" href="/courses">Catalogue ↗</Link><SignOutButton /></div></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions">{canManageAssessments && <Link className="nav-cta" href={roleRows[0]?.is_admin ? "/admin" : "/instructor"}>{roleRows[0]?.is_admin ? "Administration ↗" : "Espace formateur ↗"}</Link>}<Link className="nav-cta" href="/instructor/apply">Devenir formateur ↗</Link><Link className="nav-cta" href="/profile">Mon profil ↗</Link><Link className="nav-cta" href="/courses">Catalogue ↗</Link><SignOutButton /></div></header>
     <section className="subpage-content">
       <div className="eyebrow">ESPACE APPRENANT</div>
       <h1>Bienvenue, <em>{user.name || "apprenant"}.</em></h1>
