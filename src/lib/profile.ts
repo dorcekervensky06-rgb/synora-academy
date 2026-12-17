@@ -10,7 +10,6 @@ export async function syncStudentProfile(user: AuthUser) {
     VALUES (${user.id}, ${user.email}, ${fullName}, 'active')
     ON CONFLICT (auth_user_id)
     DO UPDATE SET email = EXCLUDED.email,
-                  full_name = EXCLUDED.full_name,
                   updated_at = NOW()
     RETURNING id
   `;
