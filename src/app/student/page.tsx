@@ -43,6 +43,14 @@ export default async function StudentPage() {
     GROUP BY e.id, c.title, c.slug, e.status
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
+  const roleRows = await sql`
+    SELECT BOOL_OR(r.code = 'instructor') AS is_instructor,
+           BOOL_OR(r.code IN ('admin', 'super_admin')) AS is_admin
+    FROM profile_roles pr
+    JOIN roles r ON r.id = pr.role_id
+    WHERE pr.profile_id = ${profileId}
+  `;
+  const canManageAssessments = Boolean(roleRows[0]?.is_instructor || roleRows[0]?.is_admin);
   const certificates = await sql`
     SELECT c.certificate_code, c.recipient_name, c.course_title, c.issued_at, c.verification_status
     FROM certificates c
@@ -52,7 +60,7 @@ export default async function StudentPage() {
   ` as unknown as CertificateRow[];
 
   return <main className="subpage">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions"><Link className="nav-cta" href="/courses">Catalogue ↗</Link><SignOutButton /></div></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><div className="header-actions">{canManageAssessments && <Link className="nav-cta" href={roleRows[0]?.is_admin ? "/admin" : "/instructor"}>{roleRows[0]?.is_admin ? "Administration ↗" : "Espace formateur ↗"}</Link>}<Link className="nav-cta" href="/courses">Catalogue ↗</Link><SignOutButton /></div></header>
     <section className="subpage-content">
       <div className="eyebrow">ESPACE APPRENANT</div>
       <h1>Bienvenue, <em>{user.name || "apprenant"}.</em></h1>
