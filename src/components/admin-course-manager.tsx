@@ -13,7 +13,6 @@ export function AdminCourseManager({ categories, initialCourses }: { categories:
   const [language, setLanguage] = useState("fr");
   const [level, setLevel] = useState("beginner");
   const [passingScore, setPassingScore] = useState("80");
-  const certificateFeeGds = "250";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
