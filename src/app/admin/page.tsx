@@ -5,19 +5,21 @@ import { AdminCourseManager } from "@/components/admin-course-manager";
 import { AdminContentManager } from "@/components/admin-content-manager";
 import { AdminAssessmentManager } from "@/components/admin-assessment-manager";
 import { AdminInstructorManager } from "@/components/admin-instructor-manager";
+import { AdminInstructorApplications } from "@/components/admin-instructor-applications";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const user = await requireAdmin();
   const sql = getDb();
-  const [categories, courses, rawModules, lessons, assessments, instructorAssignments] = await Promise.all([
+  const [categories, courses, rawModules, lessons, assessments, instructorAssignments, instructorApplications] = await Promise.all([
     sql`SELECT id, name FROM categories WHERE is_active = TRUE ORDER BY sort_order, name`,
     sql`SELECT id, title, slug, publication_status, passing_score, certificate_fee_gds FROM courses ORDER BY created_at DESC LIMIT 100`,
     sql`SELECT id, course_id, title, description, sort_order FROM course_modules ORDER BY course_id, sort_order`,
     sql`SELECT id, module_id, title, content_type, content_url, body, duration_minutes, is_required, is_published, sort_order FROM lessons ORDER BY module_id, sort_order`,
     sql`SELECT id, course_id, title, assessment_type, passing_score, is_required, is_published FROM assessments ORDER BY title`,
     sql`SELECT p.email, c.title AS course_title FROM courses c JOIN profiles p ON p.id = c.instructor_id ORDER BY p.email, c.title`,
+    sql`SELECT a.id, a.professional_title, a.expertise, a.qualifications, a.experience, a.motivation, a.status, a.submitted_at, a.review_note, p.full_name, p.email FROM instructor_applications a JOIN profiles p ON p.id = a.profile_id ORDER BY a.submitted_at DESC LIMIT 100`,
   ]);
 
   const modules = rawModules.map(module => ({
@@ -37,6 +39,7 @@ export default async function AdminPage() {
         <article><span>03</span><h2>Apprenants</h2><p>Les profils étudiants sont synchronisés après connexion.</p></article>
       </div>
       <AdminCourseManager categories={categories as {id:string;name:string}[]} initialCourses={courses as {id:string;title:string;slug:string;publication_status:string;passing_score:number;certificate_fee_gds:number}[]} />
+      <AdminInstructorApplications initialApplications={instructorApplications as {id:string;full_name:string;email:string;professional_title:string;expertise:string;qualifications:string;experience:string;motivation:string;status:"pending"|"approved"|"rejected";submitted_at:string;review_note:string|null}[]} />
       <AdminInstructorManager
         courses={courses.map(course => ({ id: course.id as string, title: course.title as string }))}
         initialAssignments={instructorAssignments as {email:string;course_title:string}[]}
