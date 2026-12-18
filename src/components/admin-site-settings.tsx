@@ -1,0 +1,12 @@
+"use client";
+import {FormEvent,useState} from "react";
+type Settings={contactEmail:string;phone:string;address:string;aboutTitle:string;aboutBody:string;privacyBody:string;facebook:string;instagram:string;tiktok:string;linkedin:string};
+const fields:{key:keyof Settings;label:string;type?:string;multi?:boolean}[]=[
+{key:"contactEmail",label:"E-mail de contact",type:"email"},{key:"phone",label:"Téléphone / WhatsApp"},{key:"address",label:"Adresse"},
+{key:"aboutTitle",label:"Titre Qui sommes-nous ?"},{key:"aboutBody",label:"Présentation, mission et vision",multi:true},{key:"privacyBody",label:"Politique de confidentialité",multi:true},
+{key:"facebook",label:"Lien Facebook",type:"url"},{key:"instagram",label:"Lien Instagram",type:"url"},{key:"tiktok",label:"Lien TikTok",type:"url"},{key:"linkedin",label:"Lien LinkedIn",type:"url"}];
+export function AdminSiteSettings({initialSettings}:{initialSettings:Settings}){
+ const [s,setS]=useState(initialSettings);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState("");
+ async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMsg("");try{const r=await fetch("/api/admin/site-settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings:s})});const d=await r.json();setMsg(r.ok?"Configuration enregistrée.":d.error||"Enregistrement impossible.");}catch{setMsg("Impossible de joindre le serveur.");}finally{setBusy(false);}}
+ return <section className="admin-editor" style={{marginTop:28}}><div className="eyebrow">IDENTITÉ ET INFORMATIONS PUBLIQUES</div><h2>Configuration du site</h2><p className="sublead">Modifiez les coordonnées, les pages institutionnelles et les liens sociaux sans toucher au code.</p><form className="course-form" onSubmit={save}>{fields.map(f=><label key={f.key}>{f.label}{f.multi?<textarea rows={f.key==="privacyBody"?8:5} maxLength={12000} value={s[f.key]} onChange={e=>setS(v=>({...v,[f.key]:e.target.value}))}/>:<input type={f.type||"text"} maxLength={500} value={s[f.key]} onChange={e=>setS(v=>({...v,[f.key]:e.target.value}))} placeholder={f.type==="url"?"https://":""}/>}</label>)}{msg&&<p className="auth-message" role="status">{msg}</p>}<button className="primary-btn auth-submit" disabled={busy}>{busy?"Enregistrement…":"Enregistrer les paramètres"} <span>→</span></button></form></section>;
+}
