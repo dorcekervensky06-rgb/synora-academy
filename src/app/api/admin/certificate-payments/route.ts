@@ -23,7 +23,8 @@ export async function GET() {
   const sql = getDb();
   const rows = await sql`
     SELECT cp.id, cp.enrollment_id, cp.amount_gds, cp.payment_method, cp.payment_reference,
-           cp.status, cp.created_at, cp.verified_at, p.full_name, p.email, c.title AS course_title
+           cp.payer_name, cp.payer_phone, cp.proof_file_name, cp.status, cp.created_at, cp.verified_at,
+           p.full_name, p.email, c.title AS course_title
     FROM certificate_payments cp
     JOIN enrollments e ON e.id = cp.enrollment_id
     JOIN profiles p ON p.id = e.student_id
