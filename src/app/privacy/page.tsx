@@ -1,11 +1,17 @@
 import Link from "next/link";
+import { getDb } from "@/lib/db";
 
 export const metadata = {
   title: "Politique de confidentialité | SYNORA Academy",
   description: "Informations sur les données personnelles traitées par la plateforme éducative SYNORA Academy.",
 };
 
-export default function PrivacyPage() {
+export const dynamic = "force-dynamic";
+
+export default async function PrivacyPage() {
+  const sql = getDb();
+  const rows = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'public_site' LIMIT 1`;
+  const settings = (rows[0]?.setting_value || {}) as { privacyBody?: string };
   return (
     <main className="subpage">
       <header className="topbar">
@@ -77,6 +83,7 @@ export default function PrivacyPage() {
         <h2>12. Contact et documents associés</h2>
         <p>Pour toute question relative à la confidentialité : <a href="mailto:synora509@gmail.com">synora509@gmail.com</a> · +509 4208 9932.</p>
         <p>Consultez également les <Link href="/terms">Conditions générales d’utilisation</Link> et les <Link href="/legal">Mentions légales</Link>.</p>
+        {settings.privacyBody?.trim() ? <section className="institutional-copy"><h2>Complément d’information</h2><div>{settings.privacyBody}</div></section> : null}
         <p className="sublead">Document de travail à valider juridiquement et à compléter avec les durées de conservation, la configuration exacte des cookies, les coordonnées du responsable et les modalités opérationnelles de traitement des demandes.</p>
       </section>
     </main>
