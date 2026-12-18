@@ -58,7 +58,8 @@ export default async function StudentPage() {
            latest_payment.status AS payment_status,
            latest_payment.payment_reference,
            cr.status AS certificate_request_status,
-           cr.recipient_email AS certificate_request_email,\n           cr.review_note AS certificate_request_note,
+           cr.recipient_email AS certificate_request_email, 
+           cr.review_note AS certificate_request_note,
            COUNT(DISTINCT l.id) FILTER (WHERE l.is_required = TRUE)::int AS required_lessons,
            COUNT(DISTINCT a.id) FILTER (WHERE a.is_required = TRUE AND a.is_published = TRUE)::int AS required_assessments,
            COUNT(DISTINCT a.id) FILTER (WHERE a.is_required = TRUE AND a.is_published = TRUE AND EXISTS (
