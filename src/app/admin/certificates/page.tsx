@@ -6,7 +6,7 @@ import { CertificateIssuer } from "@/components/certificate-issuer";
 export const dynamic = "force-dynamic";
 
 type CertificateRow = { certificate_code: string; recipient_name: string; course_title: string; issued_at: string; verification_status: "valid" | "revoked" };
-type EligibleEnrollment = { enrollment_id: string; full_name: string; course_title: string };
+type EligibleEnrollment = { enrollment_id: string; full_name: string; course_title: string; recipient_email: string };
 
 export default async function AdminCertificatesPage() {
   const user = await requireAdmin();
@@ -14,10 +14,11 @@ export default async function AdminCertificatesPage() {
   const [certificateRows, eligibleRows] = await Promise.all([
     sql`SELECT certificate_code, recipient_name, course_title, issued_at, verification_status
          FROM certificates ORDER BY issued_at DESC LIMIT 200`,
-    sql`SELECT e.id AS enrollment_id, p.full_name, c.title AS course_title
+    sql`SELECT e.id AS enrollment_id, p.full_name, c.title AS course_title, cr.recipient_email
          FROM enrollments e
          JOIN profiles p ON p.id = e.student_id
          JOIN courses c ON c.id = e.course_id
+         JOIN certificate_requests cr ON cr.enrollment_id = e.id AND cr.status IN ('pending','reviewing')
          WHERE e.status = 'completed'
            AND c.certificate_enabled = TRUE
            AND NOT EXISTS (SELECT 1 FROM certificates x WHERE x.enrollment_id = e.id)
@@ -69,7 +70,7 @@ export default async function AdminCertificatesPage() {
     <section className="subpage-content">
       <div className="eyebrow">GESTION DES CERTIFICATS</div>
       <h1>Registre des <em>certificats.</em></h1>
-      <p className="sublead">Connecté en tant que {user.email}. L’émission vérifie automatiquement les prérequis pédagogiques et le paiement validé.</p>
+      <p className="sublead">Connecté en tant que {user.email}. Chaque demande est examinée individuellement : identité du compte, adresse e-mail, parcours, évaluations et paiement confirmé. Le certificat ne peut être émis qu’après cette vérification.</p>
       <CertificateIssuer enrollments={eligible} />
       <div className="admin-course-list"><h2>Certificats émis ({certificates.length})</h2>
         {certificates.length ? certificates.map((item) => <article key={item.certificate_code}>
