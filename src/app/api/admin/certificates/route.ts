@@ -48,10 +48,10 @@ export async function POST(request: NextRequest) {
   if (!eligible.length) return NextResponse.json({ error: "Inscription non éligible : vérifiez les leçons, les évaluations requises et le paiement du certificat." }, { status: 409 });
 
   const code = "SYN-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
-  const verificationPath = "/certificates/" + code;
+  const verificationUrl = new URL("/certificates/" + code, request.nextUrl.origin).toString();
   const rows = await sql`
     INSERT INTO certificates (enrollment_id, certificate_code, recipient_name, course_title, verification_status, qr_verification_url)
-    VALUES (${body.enrollmentId}, ${code}, ${eligible[0].recipient_name}, ${eligible[0].course_title}, 'valid', ${verificationPath})
+    VALUES (${body.enrollmentId}, ${code}, ${eligible[0].recipient_name}, ${eligible[0].course_title}, 'valid', ${verificationUrl})
     ON CONFLICT (enrollment_id) DO NOTHING
     RETURNING certificate_code, recipient_name, course_title, issued_at, verification_status, qr_verification_url
   `;
