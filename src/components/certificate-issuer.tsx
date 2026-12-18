@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type Enrollment = { enrollment_id: string; full_name: string; course_title: string; recipient_email: string };
+type IssuedCertificate = { certificate_code: string; recipient_name: string; recipient_email: string | null; course_title: string; delivered_at: string | null };
 
-export function CertificateIssuer({ enrollments }: { enrollments: Enrollment[] }) {
+export function CertificateIssuer({ enrollments, issuedCertificates }: { enrollments: Enrollment[]; issuedCertificates: IssuedCertificate[] }) {
   const [items, setItems] = useState(enrollments);
+  const [issued, setIssued] = useState(issuedCertificates);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  const [verificationUrl, setVerificationUrl] = useState("");
+
   async function issue(enrollmentId: string) {
     setBusy(enrollmentId); setMessage("");
     try {
@@ -19,17 +22,42 @@ export function CertificateIssuer({ enrollments }: { enrollments: Enrollment[] }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Émission impossible.");
       setItems(current => current.filter(item => item.enrollment_id !== enrollmentId));
-      setMessage("Certificat émis : " + result.certificate.certificate_code);
-      setVerificationUrl(result.certificate.qr_verification_url || "");
+      setIssued(current => [{ ...result.certificate, recipient_email: result.certificate.recipient_email, delivered_at: null }, ...current]);
+      setMessage("Certificat émis : " + result.certificate.certificate_code + ". Il reste à le transmettre à l’étudiant.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Une erreur est survenue."); }
     finally { setBusy(null); }
   }
-  return <div className="admin-course-list"><h2>Demandes de certificats à vérifier</h2><p className="sublead">Contrôlez le dossier académique, l’identité du compte et le paiement avant de cliquer sur « Émettre ». Le délai de 24 heures concerne la transmission après validation complète.</p>
+
+  async function markDelivered(certificateCode: string) {
+    setBusy(certificateCode); setMessage("");
+    try {
+      const response = await fetch("/api/admin/certificates", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ certificateCode, action: "mark_delivered" }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Mise à jour impossible.");
+      setIssued(current => current.map(item => item.certificate_code === certificateCode ? { ...item, delivered_at: result.request.delivered_at } : item));
+      setMessage("Transmission enregistrée pour " + certificateCode + ".");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Une erreur est survenue."); }
+    finally { setBusy(null); }
+  }
+
+  return <div className="admin-course-list">
+    <h2>Demandes de certificats à vérifier</h2>
+    <p className="sublead">Contrôlez le dossier académique, l’adresse e-mail et le paiement avant l’émission. Après émission, imprimez le certificat ou enregistrez-le en PDF, puis transmettez-le manuellement à l’étudiant.</p>
     {message && <p className="notice" role="status">{message}</p>}
-    {verificationUrl && <p className="notice">Lien de vérification : <a href={verificationUrl} target="_blank" rel="noreferrer">{verificationUrl}</a></p>}
     {items.length ? items.map(item => <article key={item.enrollment_id}>
       <div><strong>{item.course_title}</strong><small>{item.full_name}</small><small>E-mail de réception : {item.recipient_email}</small></div>
-      <button className="small-action" type="button" disabled={busy !== null} onClick={() => issue(item.enrollment_id)}>{busy === item.enrollment_id ? "Vérification…" : "Émettre"}</button>
+      <button className="small-action" type="button" disabled={busy !== null} onClick={() => issue(item.enrollment_id)}>{busy === item.enrollment_id ? "Traitement…" : "Émettre"}</button>
     </article>) : <p>Aucune demande de certificat en attente de vérification.</p>}
+    <h2 style={{ marginTop: 38 }}>Transmission des certificats</h2>
+    {issued.length ? issued.map(item => <article key={item.certificate_code}>
+      <div><strong>{item.course_title}</strong><small>{item.recipient_name} · {item.certificate_code}</small><small>{item.recipient_email || "E-mail non renseigné"}</small><small>{item.delivered_at ? "Transmis le " + new Date(item.delivered_at).toLocaleString("fr-FR") : "En attente de transmission"}</small></div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+        <Link className="small-action" href={"/certificates/" + item.certificate_code + "/print"} target="_blank">Imprimer / PDF</Link>
+        {!item.delivered_at && <button className="small-action" type="button" disabled={busy !== null} onClick={() => markDelivered(item.certificate_code)}>{busy === item.certificate_code ? "Traitement…" : "Marquer transmis"}</button>}
+      </div>
+    </article>) : <p>Aucun certificat émis à transmettre.</p>}
   </div>;
 }
