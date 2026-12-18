@@ -317,7 +317,7 @@ function normalizeText(value: string) {
 function detectLanguage(message: string): SynoraGuideLanguage {
   const q = normalizeText(message);
   const htSignals = [
-    "mwen", "kijan", "kote", "pou m", "pou mwen", "eske", "tanpri",
+    "mwen", "kijan", "kote", "pou m", "pou mwen", "eske", "tanpri", "bonjou", "bonswa", "sak pase", "ou",
     "peman", "setifika", "m pa", "mwen pa", "ki jan", "fomate",
     "aprann", "enskri", "kont mwen", "m ap",
   ];
@@ -344,7 +344,15 @@ function scoreIntent(message: string, intent: KnowledgeIntent) {
   for (const rawTerm of intent.triggers) {
     const term = normalizeText(rawTerm);
     if (term.length < 3) continue;
-    if (q.includes(term)) score += term.includes(" ") ? 4 : term.length >= 7 ? 3 : 2;
+    if (q.includes(term)) score += term.includes(" ") ? 5 : term.length >= 7 ? 3 : 2;
+  }
+  for (const rawTarget of intent.targets) {
+    const target = normalizeText(rawTarget);
+    if (target.length >= 5 && q.includes(target)) score += target.includes(" ") ? 5 : 2;
+  }
+  for (const rawAction of intent.actions) {
+    const action = normalizeText(rawAction);
+    if (action.length >= 5 && q.includes(action)) score += 1;
   }
   return score + (score > 0 ? intent.priority || 0 : 0);
 }
