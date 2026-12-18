@@ -35,6 +35,8 @@ export default async function StudentPage() {
   if (!user) redirect("/auth/sign-in");
   const profileId = await syncStudentProfile({ id: user.id, email: user.email, name: user.name });
   const sql = getDb();
+  const settingsRows = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'public_site' LIMIT 1`;
+  const publicSettings = (settingsRows[0]?.setting_value || {}) as { natcashNumber?: string; moncashNumber?: string };
   const enrollments = await sql`
     SELECT e.id AS enrollment_id, c.title, c.slug, e.status,
            COUNT(l.id)::int AS total_lessons,
@@ -94,7 +96,7 @@ export default async function StudentPage() {
       </div>
       <div className="admin-course-list"><div className="eyebrow">PAIEMENT DES CERTIFICATS</div><h2>Mes demandes de certificat</h2>
         {enrollments.filter(item => item.status === "completed" && item.certificate_enabled).length
-          ? enrollments.filter(item => item.status === "completed" && item.certificate_enabled).map(item => <CertificatePaymentForm key={item.enrollment_id} enrollmentId={item.enrollment_id} courseTitle={item.title} fee={item.certificate_fee_gds} paymentStatus={item.payment_status} paymentReference={item.payment_reference} />)
+          ? enrollments.filter(item => item.status === "completed" && item.certificate_enabled).map(item => <CertificatePaymentForm key={item.enrollment_id} enrollmentId={item.enrollment_id} courseTitle={item.title} fee={item.certificate_fee_gds} paymentStatus={item.payment_status} paymentReference={item.payment_reference} natcashNumber={publicSettings.natcashNumber} moncashNumber={publicSettings.moncashNumber} />)
           : <p>Les demandes de paiement apparaîtront ici lorsque votre formation sera terminée et admissible au certificat.</p>}
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES CERTIFICATS</div><h2>Certificats obtenus</h2>
