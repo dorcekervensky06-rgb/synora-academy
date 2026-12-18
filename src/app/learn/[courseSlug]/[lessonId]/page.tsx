@@ -8,7 +8,7 @@ import { BookQuestions } from "@/components/book-questions";
 
 export const dynamic = "force-dynamic";
 
-type LessonRow={id:string;title:string;content_type:string;content_url:string|null;body:string|null;duration_minutes:number|null;course_id:string;course_title:string;course_slug:string;enrollment_id:string;completed:boolean};
+type LessonRow={id:string;title:string;content_type:string;content_url:string|null;body:string|null;duration_minutes:number|null;course_id:string;course_title:string;course_slug:string;enrollment_id:string|null;completed:boolean};
 
 export default async function LessonPage({params}:{params:Promise<{courseSlug:string;lessonId:string}>}){
   const {courseSlug,lessonId}=await params;
@@ -24,15 +24,16 @@ export default async function LessonPage({params}:{params:Promise<{courseSlug:st
     FROM lessons l
     JOIN course_modules m ON m.id=l.module_id
     JOIN courses c ON c.id=m.course_id
-    JOIN enrollments e ON e.course_id=c.id AND e.student_id=${profileId} AND e.status IN ('active','completed')
+    LEFT JOIN enrollments e ON e.course_id=c.id AND e.student_id=${profileId} AND e.status IN ('active','completed')
     LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.enrollment_id=e.id
     WHERE l.id=${lessonId} AND c.slug=${courseSlug}
       AND l.is_published=TRUE AND c.publication_status='published'
+      AND (e.id IS NOT NULL OR c.instructor_id = ${profileId})
     LIMIT 1
   ` as unknown as LessonRow[];
   const lesson=rows[0];
   if(!lesson) notFound();
-  const lockedByEarlierCourse = await sql`
+  const lockedByEarlierCourse = lesson.enrollment_id ? await sql`
     SELECT previous.id
     FROM enrollments current_enrollment
     JOIN enrollments previous ON previous.student_id = current_enrollment.student_id
@@ -62,7 +63,7 @@ export default async function LessonPage({params}:{params:Promise<{courseSlug:st
         )
       )
     LIMIT 1
-  `;
+  ` : [];
   if (lockedByEarlierCourse.length) redirect("/student");
   return <main className="subpage">
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href={`/courses/${courseSlug}`}>Retour au cours ↗</Link></header>
@@ -72,7 +73,7 @@ export default async function LessonPage({params}:{params:Promise<{courseSlug:st
       <p className="sublead">{lesson.duration_minutes ? `${lesson.duration_minutes} minutes` : "Leçon pédagogique"}</p>
       {lesson.content_type==="text" || lesson.content_type==="quiz" ? <article className="lesson-content-body">{lesson.body || "Le contenu de cette leçon sera ajouté prochainement."}</article> : lesson.content_url ? <div className="notice">Cette leçon utilise un contenu externe. <a href={lesson.content_url} target="_blank" rel="noreferrer">Ouvrir le contenu ↗</a></div> : <div className="notice">Le contenu de cette leçon sera ajouté prochainement.</div>}
       {lesson.content_type === "document" ? <BookQuestions lessonId={lesson.id} /> : null}
-      <MarkLessonComplete lessonId={lesson.id} initialCompleted={lesson.completed}/>
+      {lesson.enrollment_id ? <MarkLessonComplete lessonId={lesson.id} initialCompleted={lesson.completed}/> : <div className="notice">Mode formateur : vous consultez ce document pour répondre aux questions des apprenants.</div>}
       <p><Link href={`/courses/${courseSlug}`}>← Retour au programme</Link></p>
     </section>
   </main>;
