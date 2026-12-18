@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
 import { syncStudentProfile } from "@/lib/profile";
 
-export async function POST() {
+export async function POST(request: Request) {
   const { data } = await auth.getSession();
   const user = data?.user;
   if (!user?.email) return NextResponse.json({ error: "Connectez-vous avec une adresse e-mail pour demander votre certificat." }, { status: 401 });
