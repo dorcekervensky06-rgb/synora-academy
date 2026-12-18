@@ -46,14 +46,15 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
     LIMIT 1
   ` as unknown as {id:string;status:string}[] : [];
   const alreadyEnrolled = enrollmentRows.length > 0 && enrollmentRows[0].status !== "cancelled";
-  const lockedByEarlierCourse = profileId && enrollmentRows[0] ? (await sql`
+  const lockedByEarlierCourse = profileId ? (await sql`
     SELECT previous.id
-    FROM enrollments current_enrollment
-    JOIN enrollments previous ON previous.student_id = current_enrollment.student_id
-      AND previous.enrolled_at < current_enrollment.enrolled_at
-      AND previous.status = 'active'
+    FROM enrollments previous
     JOIN courses previous_course ON previous_course.id = previous.course_id
-    WHERE current_enrollment.id = ${enrollmentRows[0].id}
+    JOIN courses previous_course ON previous_course.id = previous.course_id
+    WHERE previous.student_id = ${profileId} AND previous.status = 'active'
+      AND (
+        ${enrollmentRows[0]?.id ? sql`previous.enrolled_at < (SELECT enrolled_at FROM enrollments WHERE id = ${enrollmentRows[0].id})` : sql`TRUE`}
+      )
       AND (
         EXISTS (
           SELECT 1 FROM lessons required_lesson
