@@ -52,7 +52,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
                    WHERE pr.profile_id=r.author_id AND role.code IN ('instructor','admin','super_admin')) AS is_formateur
     FROM book_question_replies r
     JOIN profiles p ON p.id=r.author_id
-    WHERE r.question_id = ANY(${questions.map((q:any)=>q.id)}::uuid[])
+    JOIN book_questions q ON q.id=r.question_id
+    WHERE q.lesson_id=${lessonId}
     ORDER BY r.created_at ASC
   ` : [];
   return NextResponse.json({
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   let body: { question?: string; pageNumber?: number | null };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Données invalides." }, { status: 400 }); }
   const question = body.question?.trim();
-  const pageNumber = body.pageNumber == null || body.pageNumber === ("" as any) ? null : Number(body.pageNumber);
+  const pageNumber = body.pageNumber == null ? null : Number(body.pageNumber);
   if (!question || question.length < 10 || question.length > 3000) return NextResponse.json({ error: "La question doit contenir entre 10 et 3 000 caractères." }, { status: 400 });
   if (pageNumber !== null && (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 10000)) return NextResponse.json({ error: "Numéro de page invalide." }, { status: 400 });
   const sql = getDb();
