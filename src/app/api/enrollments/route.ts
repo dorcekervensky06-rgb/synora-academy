@@ -17,6 +17,33 @@ export async function POST(request:NextRequest){
     SELECT ${profileId},c.id,'active'
     FROM courses c
     WHERE c.id=${body.courseId} AND c.publication_status='published'
+      AND NOT EXISTS (
+        SELECT 1 FROM enrollments previous
+        JOIN courses previous_course ON previous_course.id = previous.course_id
+        WHERE previous.student_id = ${profileId} AND previous.status = 'active'
+          AND (
+            EXISTS (
+              SELECT 1 FROM lessons required_lesson
+              JOIN course_modules required_module ON required_module.id = required_lesson.module_id
+              LEFT JOIN lesson_progress progress ON progress.enrollment_id = previous.id
+                AND progress.lesson_id = required_lesson.id AND progress.completed = TRUE
+              WHERE required_module.course_id = previous.course_id
+                AND required_lesson.is_published = TRUE AND required_lesson.is_required = TRUE
+                AND progress.lesson_id IS NULL
+            )
+            OR EXISTS (
+              SELECT 1 FROM assessments required_assessment
+              WHERE required_assessment.course_id = previous.course_id
+                AND required_assessment.is_published = TRUE AND required_assessment.is_required = TRUE
+                AND NOT EXISTS (
+                  SELECT 1 FROM assessment_attempts attempt
+                  WHERE attempt.assessment_id = required_assessment.id
+                    AND attempt.student_id = previous.student_id AND attempt.passed = TRUE
+                    AND attempt.score >= GREATEST(80, COALESCE(required_assessment.passing_score, previous_course.passing_score, 80))
+                )
+            )
+          )
+      )
     ON CONFLICT(student_id,course_id) DO UPDATE
       SET status='active'
       WHERE enrollments.status='cancelled'
