@@ -9,7 +9,6 @@ export function BookQuestions({ lessonId }: { lessonId:string }) {
   const [questions,setQuestions]=useState<Question[]>([]);
   const [canAsk,setCanAsk]=useState(false);
   const [canReply,setCanReply]=useState(false);
-  const [currentProfileId,setCurrentProfileId]=useState("");
   const [question,setQuestion]=useState("");
   const [pageNumber,setPageNumber]=useState("");
   const [replyDrafts,setReplyDrafts]=useState<Record<string,string>>({});
@@ -23,7 +22,6 @@ export function BookQuestions({ lessonId }: { lessonId:string }) {
     setQuestions(data.questions || []);
     setCanAsk(Boolean(data.canAsk));
     setCanReply(Boolean(data.canReply));
-    setCurrentProfileId(data.currentProfileId || "");
   }
   useEffect(()=>{void load();},[lessonId]);
 
