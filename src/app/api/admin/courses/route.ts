@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
   const language = body.language || "fr";
   const level = body.level || "beginner";
   const passingScore = Number(body.passingScore ?? 80);
-  const certificateFeeGds = 250;
 
   if (!title || title.length > 180 || !categoryId) return NextResponse.json({ error: "Le titre et la catégorie sont obligatoires." }, { status: 400 });
   if (!["fr", "ht", "en", "es"].includes(language)) return NextResponse.json({ error: "Langue non prise en charge." }, { status: 400 });
