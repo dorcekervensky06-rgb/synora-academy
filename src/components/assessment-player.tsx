@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 type Question = { id: string; question_text: string; options: string[]; points: number };
 
-export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
-  assessmentId: string; questions: Question[]; passingScore: number;
+export function AssessmentPlayer({ assessmentId, questions, passingScore, courseUrl }: {
+  assessmentId: string; questions: Question[]; passingScore: number; courseUrl: string;
 }) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
@@ -109,7 +109,8 @@ export function AssessmentPlayer({ assessmentId, questions, passingScore }: {
   if (result) return <section className="assessment-result" aria-live="polite">
     <div className="eyebrow">RÉSULTAT ENREGISTRÉ</div>
     <h2>{result.score}%</h2>
-    <p>{result.passed ? "Évaluation réussie. Votre résultat est enregistré dans votre dossier apprenant." : `Le seuil de réussite est de ${passingScore}%. Consultez votre professeur pour la suite.`}</p>
+    <p>{result.passed ? "Évaluation réussie. Votre résultat est enregistré dans votre dossier apprenant." : `Vous n’avez pas encore atteint ${passingScore} %. Reprenez les leçons du module, révisez vos points faibles, puis recommencez cette évaluation. Vous pouvez retenter gratuitement jusqu’à atteindre le seuil requis.`}</p>
+    {!result.passed && <a className="primary-btn" href={courseUrl}>Revoir le module et recommencer <span>→</span></a>}
   </section>;
 
   if (!started) return <section className="assessment-player" aria-live="polite">
