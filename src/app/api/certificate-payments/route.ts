@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   if (reference && (reference.length < 4 || reference.length > 120)) return NextResponse.json({ error: "La référence doit contenir entre 4 et 120 caractères." }, { status: 400 });
   if (!body.proofDataUrl || !validReceipt(body.proofDataUrl)) return NextResponse.json({ error: "Ajoutez un reçu valide (JPG, PNG, WEBP ou PDF, 1,5 Mo maximum)." }, { status: 400 });
   const proofContentType = body.proofDataUrl.slice(5, body.proofDataUrl.indexOf(";"));
-  const proofFileName = (body.proofFileName || "recu-paiement").replace(/[^\p{L}\p{N}._-]/gu, "_").slice(0, 120);
+  const proofFileName = (body.proofFileName || "recu-paiement").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120);
 
   const profileId = await syncStudentProfile({ id: user.id, email: user.email, name: user.name });
   const sql = getDb();
