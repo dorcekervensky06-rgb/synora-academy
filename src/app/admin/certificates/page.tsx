@@ -12,10 +12,52 @@ export default async function AdminCertificatesPage() {
     sql`SELECT certificate_code, recipient_name, course_title, issued_at, verification_status
          FROM certificates ORDER BY issued_at DESC LIMIT 200`,
     sql`SELECT e.id AS enrollment_id, p.full_name, c.title AS course_title
-         FROM enrollments e JOIN profiles p ON p.id = e.student_id JOIN courses c ON c.id = e.course_id
-         WHERE e.status = 'completed' AND c.certificate_enabled = TRUE
+         FROM enrollments e
+         JOIN profiles p ON p.id = e.student_id
+         JOIN courses c ON c.id = e.course_id
+         WHERE e.status = 'completed'
+           AND c.certificate_enabled = TRUE
            AND NOT EXISTS (SELECT 1 FROM certificates x WHERE x.enrollment_id = e.id)
-         ORDER BY e.completed_at DESC NULLS LAST LIMIT 200`
+           AND NOT EXISTS (
+             SELECT 1
+             FROM lessons l
+             JOIN course_modules m ON m.id = l.module_id
+             LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.enrollment_id = e.id
+             WHERE m.course_id = c.id
+               AND l.is_published = TRUE
+               AND l.is_required = TRUE
+               AND COALESCE(lp.completed, FALSE) = FALSE
+           )
+           AND NOT EXISTS (
+             SELECT 1
+             FROM assessments a
+             WHERE a.course_id = c.id
+               AND a.is_published = TRUE
+               AND a.is_required = TRUE
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM assessment_attempts aa
+                 WHERE aa.assessment_id = a.id
+                   AND aa.student_id = e.student_id
+                   AND aa.passed = TRUE
+                   AND aa.score >= COALESCE(a.passing_score, c.passing_score)
+                   AND aa.submitted_at = (
+                     SELECT MAX(aa2.submitted_at)
+                     FROM assessment_attempts aa2
+                     WHERE aa2.assessment_id = a.id
+                       AND aa2.student_id = e.student_id
+                   )
+               )
+           )
+           AND EXISTS (
+             SELECT 1
+             FROM certificate_payments cp
+             WHERE cp.enrollment_id = e.id
+               AND cp.status = 'verified'
+               AND cp.amount_gds = c.certificate_fee_gds
+           )
+         ORDER BY e.completed_at DESC NULLS LAST
+         LIMIT 200`
   ]);
   return <main className="subpage">
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link><Link className="nav-cta" href="/admin">Administration ↗</Link></header>
