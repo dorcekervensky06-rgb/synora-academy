@@ -5,9 +5,9 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 type Message = { role:"user"|"assistant"; content:string };
 
 const starters = [
-  "Comment accéder à une formation ?",
-  "Comment poser une question sur un PDF ?",
-  "Comment obtenir mon certificat ?"
+  "Kijan pou m jwenn yon fòmasyon ?",
+  "Kijan pou m poze kesyon sou yon PDF ?",
+  "Kijan pou m jwenn sètifika mwen ?"
 ];
 
 export function SynoraAIAssistant() {
@@ -42,7 +42,7 @@ export function SynoraAIAssistant() {
   return <div className="synora-ai-root">
     {open && <section className="synora-ai-panel" aria-label="Assistant SYNORA AI">
       <header className="synora-ai-head"><div className="synora-ai-avatar">S<span>.</span></div><div><strong>SYNORA AI</strong><small>Assistant de la plateforme</small></div><button type="button" aria-label="Fermer SYNORA AI" onClick={()=>setOpen(false)}>×</button></header>
-      <div className="synora-ai-notice">Aide à l'utilisation de l'application · Pas de réalisation de devoirs ni d'examens.</div>
+      <div className="synora-ai-notice">Gid pou itilize aplikasyon an · SYNORA AI pa fè devwa ni egzamen.</div>
       <div className="synora-ai-messages" aria-live="polite">
         {messages.map((message,index)=><div key={index} className={`synora-ai-message ${message.role}`}>{message.content}</div>)}
         {busy && <div className="synora-ai-message assistant synora-ai-typing">SYNORA AI réfléchit…</div>}
@@ -50,7 +50,7 @@ export function SynoraAIAssistant() {
       </div>
       {messages.length===1 && <div className="synora-ai-starters">{starters.map(item=><button key={item} type="button" disabled={busy} onClick={()=>void send(undefined,item)}>{item}</button>)}</div>}
       <form className="synora-ai-form" onSubmit={send}><textarea value={input} onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void send();}}} maxLength={2000} rows={2} placeholder="Écris ta question…" aria-label="Votre message à SYNORA AI"/><button type="submit" disabled={busy||!input.trim()} aria-label="Envoyer">➤</button></form>
-      <div className="synora-ai-foot">{mode==="guide"?"Mode guide · Réponses d'orientation":"Mode guide sans API externe · Pour les dossiers personnels, contacte le support."}</div>
+      <div className="synora-ai-foot">{mode==="guide"?"Mòd gid · Repons oryantasyon":"Mode guide sans API externe · Pour les dossiers personnels, contacte le support."}</div>
     </section>}
     <button className={`synora-ai-launcher ${open?"is-open":""}`} type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Fermer SYNORA AI":"Ouvrir SYNORA AI"}>
       {open?<span>×</span>:<><span className="synora-ai-launcher-mark">S<span>.</span></span><span className="synora-ai-launcher-label">SYNORA AI</span></>}
