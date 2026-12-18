@@ -12,7 +12,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ as
   const sql = getDb();
 
   const eligible = await sql`
-    SELECT a.id
+    SELECT a.id, GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score
     FROM assessments a
     JOIN courses c ON c.id = a.course_id AND c.publication_status = 'published'
     JOIN enrollments e ON e.course_id = c.id AND e.student_id = ${profileId} AND e.status = 'active'
@@ -21,26 +21,25 @@ export async function POST(_request: Request, { params }: { params: Promise<{ as
   `;
   if (!eligible.length) return NextResponse.json({ error: "Évaluation indisponible ou inscription active requise." }, { status: 404 });
 
-  const created = await sql`
-    INSERT INTO assessment_attempt_sessions (assessment_id, student_id)
-    VALUES (${assessmentId}, ${profileId})
-    ON CONFLICT (assessment_id, student_id) DO NOTHING
-    RETURNING id, status, started_at
-  `;
-  if (created.length) return NextResponse.json({ session: created[0] }, { status: 201 });
-
-  const existing = await sql`
-    SELECT id, status FROM assessment_attempt_sessions
+  const passed = await sql`
+    SELECT 1 FROM assessment_attempts
     WHERE assessment_id = ${assessmentId} AND student_id = ${profileId}
+      AND passed = TRUE AND score >= ${Number(eligible[0].passing_score)}
     LIMIT 1
   `;
-  if (existing[0]?.status === "in_progress") {
-    await sql`
-      UPDATE assessment_attempt_sessions
-      SET status = 'forfeited', forfeited_at = NOW()
-      WHERE id = ${existing[0].id} AND status = 'in_progress'
-    `;
-    return NextResponse.json({ error: "Cette tentative a été perdue : l’évaluation a déjà été ouverte puis quittée. Contactez votre professeur." }, { status: 409 });
-  }
-  return NextResponse.json({ error: "Cette évaluation a déjà été soumise ou la tentative a été perdue. Contactez votre professeur." }, { status: 409 });
+  if (passed.length) return NextResponse.json({ error: "Vous avez déjà atteint le seuil de réussite de 80 %. Cette évaluation est validée." }, { status: 409 });
+
+  const active = await sql`
+    SELECT id FROM assessment_attempt_sessions
+    WHERE assessment_id = ${assessmentId} AND student_id = ${profileId} AND status = 'in_progress'
+    LIMIT 1
+  `;
+  if (active.length) return NextResponse.json({ error: "Une tentative est déjà ouverte. Reprenez-la sans actualiser ni quitter la page." }, { status: 409 });
+
+  const created = await sql`
+    INSERT INTO assessment_attempt_sessions (assessment_id, student_id, status)
+    VALUES (${assessmentId}, ${profileId}, 'in_progress')
+    RETURNING id, status, started_at
+  `;
+  return NextResponse.json({ session: created[0], passingScore: Number(eligible[0].passing_score) }, { status: 201 });
 }
