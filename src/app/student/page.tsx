@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { syncStudentProfile } from "@/lib/profile";
 import { getDb } from "@/lib/db";
 import { SignOutButton } from "@/components/sign-out-button";
+import { CertificatePaymentForm } from "@/components/certificate-payment-form";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,10 @@ type EnrollmentRow = {
   status: string;
   total_lessons: number;
   completed_lessons: number;
+  certificate_enabled: boolean;
+  certificate_fee_gds: number;
+  payment_status: string | null;
+  payment_reference: string | null;
 };
 
 type CertificateRow = {
@@ -33,14 +38,25 @@ export default async function StudentPage() {
   const enrollments = await sql`
     SELECT e.id AS enrollment_id, c.title, c.slug, e.status,
            COUNT(l.id)::int AS total_lessons,
-           COUNT(lp.lesson_id) FILTER (WHERE lp.completed)::int AS completed_lessons
+           COUNT(lp.lesson_id) FILTER (WHERE lp.completed)::int AS completed_lessons,
+           c.certificate_enabled, c.certificate_fee_gds,
+           latest_payment.status AS payment_status,
+           latest_payment.payment_reference
     FROM enrollments e
     JOIN courses c ON c.id = e.course_id
     LEFT JOIN course_modules m ON m.course_id = c.id
     LEFT JOIN lessons l ON l.module_id = m.id AND l.is_published = TRUE
     LEFT JOIN lesson_progress lp ON lp.enrollment_id = e.id AND lp.lesson_id = l.id
+    LEFT JOIN LATERAL (
+      SELECT cp.status, cp.payment_reference
+      FROM certificate_payments cp
+      WHERE cp.enrollment_id = e.id
+      ORDER BY cp.created_at DESC
+      LIMIT 1
+    ) latest_payment ON TRUE
     WHERE e.student_id = ${profileId}
-    GROUP BY e.id, c.title, c.slug, e.status
+    GROUP BY e.id, c.title, c.slug, e.status, c.certificate_enabled, c.certificate_fee_gds,
+             latest_payment.status, latest_payment.payment_reference
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
   const roleRows = await sql`
@@ -75,6 +91,11 @@ export default async function StudentPage() {
           const percent = item.total_lessons ? Math.round((item.completed_lessons / item.total_lessons) * 100) : 0;
           return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_lessons}/{item.total_lessons} leçons · {percent}%</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
         }) : <div className="empty-state"><h2>Vous n’êtes inscrit à aucune formation.</h2><p>Parcourez le catalogue et choisissez votre premier parcours d’apprentissage.</p><Link className="primary-btn" href="/courses">Explorer le catalogue <span>→</span></Link></div>}
+      </div>
+      <div className="admin-course-list"><div className="eyebrow">PAIEMENT DES CERTIFICATS</div><h2>Mes demandes de certificat</h2>
+        {enrollments.filter(item => item.status === "completed" && item.certificate_enabled).length
+          ? enrollments.filter(item => item.status === "completed" && item.certificate_enabled).map(item => <CertificatePaymentForm key={item.enrollment_id} enrollmentId={item.enrollment_id} courseTitle={item.title} fee={item.certificate_fee_gds} paymentStatus={item.payment_status} paymentReference={item.payment_reference} />)
+          : <p>Les demandes de paiement apparaîtront ici lorsque votre formation sera terminée et admissible au certificat.</p>}
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES CERTIFICATS</div><h2>Certificats obtenus</h2>
         {certificates.length ? certificates.map(certificate => <article key={certificate.certificate_code}><div><strong>{certificate.course_title}</strong><small>{certificate.recipient_name} · {new Date(certificate.issued_at).toLocaleDateString("fr-FR")} · {certificate.verification_status === "valid" ? "Valide" : "Révoqué"}</small></div><Link className="small-action" href={`/certificates/${certificate.certificate_code}`}>Vérifier</Link></article>) : <p>Aucun certificat n’est encore associé à votre compte.</p>}
