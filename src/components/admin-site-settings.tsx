@@ -3,7 +3,7 @@ import {FormEvent,useState} from "react";
 type Settings={contactEmail:string;phone:string;address:string;aboutTitle:string;aboutBody:string;privacyBody:string;facebook:string;instagram:string;tiktok:string;linkedin:string;natcashNumber:string;moncashNumber:string};
 const fields:{key:keyof Settings;label:string;type?:string;multi?:boolean}[]=[
 {key:"contactEmail",label:"E-mail de contact",type:"email"},{key:"phone",label:"Téléphone / WhatsApp"},{key:"address",label:"Adresse"},
-{key:"aboutTitle",label:"Titre Qui sommes-nous ?"},{key:"aboutBody",label:"Présentation, mission et vision",multi:true},{key:"privacyBody",label:"Politique de confidentialité",multi:true},
+{key:"aboutTitle",label:"Titre Qui sommes-nous ?"},{key:"aboutBody",label:"Présentation, mission et vision",multi:true},{key:"privacyBody",label:"Complément public à la politique de confidentialité (facultatif)",multi:true},
 {key:"facebook",label:"Lien Facebook",type:"url"},{key:"instagram",label:"Lien Instagram",type:"url"},{key:"tiktok",label:"Lien TikTok",type:"url"},{key:"linkedin",label:"Lien LinkedIn",type:"url"},
 {key:"natcashNumber",label:"Numéro de réception NatCash"},{key:"moncashNumber",label:"Numéro de réception MonCash"}];
 export function AdminSiteSettings({initialSettings}:{initialSettings:Settings}){
