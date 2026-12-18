@@ -11,6 +11,9 @@ async function currentProfile() {
   return { id };
 }
 
+type QuestionRow = { id:string; question_text:string; page_number:number|null; status:string; created_at:string; student_name:string; student_id:string };
+type ReplyRow = { id:string; question_id:string; reply_text:string; created_at:string; author_name:string; is_formateur:boolean };
+
 async function lessonAccess(lessonId: string, profileId: string) {
   const sql = getDb();
   const rows = await sql`
@@ -44,7 +47,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     JOIN profiles p ON p.id=q.student_id
     WHERE q.lesson_id=${lessonId}
     ORDER BY q.created_at DESC
-  `;
+  ` as unknown as QuestionRow[];
   const replies = questions.length ? await sql`
     SELECT r.id, r.question_id, r.reply_text, r.created_at,
            p.full_name AS author_name,
@@ -55,9 +58,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     JOIN book_questions q ON q.id=r.question_id
     WHERE q.lesson_id=${lessonId}
     ORDER BY r.created_at ASC
-  ` : [];
+  ` as unknown as ReplyRow[] : [];
   return NextResponse.json({
-    questions: questions.map((q:any)=>({...q, replies: replies.filter((r:any)=>r.question_id===q.id)})),
+    questions: questions.map(q=>({...q, replies: replies.filter(r=>r.question_id===q.id)})),
     canAsk: access.canAsk,
     canReply: access.canReply,
     currentProfileId: profile.id
