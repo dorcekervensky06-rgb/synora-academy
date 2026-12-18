@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const encoded = row.proof_data_url.split(",")[1] || "";
   const bytes = Buffer.from(encoded, "base64");
   if (!bytes.length || bytes.length > 1.5 * 1024 * 1024) return NextResponse.json({ error: "Fichier non valide." }, { status: 422 });
-  const safeName = (row.proof_file_name || "recu").replace(/[^\p{L}\p{N}._-]/gu, "_");
+  const safeName = (row.proof_file_name || "recu").replace(/[^A-Za-z0-9._-]/g, "_");
   return new NextResponse(bytes, {
     headers: {
       "Content-Type": row.proof_content_type,
