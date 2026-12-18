@@ -14,7 +14,8 @@ async function getAdminProfileId() {
     WHERE p.auth_user_id = ${user.id} AND p.status = 'active'
       AND r.code IN ('admin','super_admin') LIMIT 1
   `;
-  return rows[0]?.id as string | undefined ?? null;
+  const profileId = rows[0]?.id;
+  return typeof profileId === "string" ? profileId : null;
 }
 
 export async function GET() {
