@@ -19,7 +19,23 @@ export function AdminCertificatePayments() {
     } catch(error) { setMessage(error instanceof Error ? error.message : "Erreur de chargement."); }
     finally { setLoading(false); }
   }, []);
-  useEffect(()=>{ void load(); },[load]);
+  useEffect(() => {
+    let active = true;
+    async function initialLoad() {
+      try {
+        const response = await fetch("/api/admin/certificate-payments", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Chargement impossible.");
+        if (active) setPayments(data.payments || []);
+      } catch (error) {
+        if (active) setMessage(error instanceof Error ? error.message : "Erreur de chargement.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void initialLoad();
+    return () => { active = false; };
+  }, []);
 
   async function decide(paymentId:string,decision:"verified"|"rejected") {
     setBusy(paymentId);setMessage("");
