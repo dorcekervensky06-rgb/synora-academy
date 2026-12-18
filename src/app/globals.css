@@ -40,3 +40,40 @@
 
 .assessment-no-copy,.assessment-no-copy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .assessment-exit-warning{margin-top:18px;padding:13px 15px;border-left:3px solid #d58b26;background:#fff8e9;color:#80591e;font-size:11px;line-height:1.6}
+
+/* Institutional pages and public footer */
+.public-footer-links{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.public-footer-links a{font-size:10px;font-weight:700;color:#55758a;transition:color .2s}
+.public-footer-links a:hover{color:#167db5}
+.public-footer-contact{display:flex;flex-direction:column;align-items:flex-end;gap:7px;font-size:10px;color:#718795}
+.public-footer-contact>a{font-weight:700;color:#167db5}
+.public-footer-contact>span{max-width:230px;text-align:right;line-height:1.5}
+.public-social-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.public-social-links a{font-size:9px;font-weight:700;color:#398fbe}
+.public-social-links a:hover{text-decoration:underline}
+.institutional-copy{max-width:790px;margin-top:30px;padding:30px 34px;background:#fff;border:1px solid #e0edf5;color:#526f81;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.institutional-contact{max-width:790px;margin-top:24px;padding:24px 30px;background:#eaf7ff;border:1px solid #d7ebf7}
+.institutional-contact h2{font:700 18px Manrope,sans-serif;margin:0 0 13px;color:#102d43}
+.institutional-contact p{font-size:12px;line-height:1.7;color:#526f81;margin:7px 0}
+.institutional-contact a,.sublead a{color:#167db5;font-weight:700}
+.subpage .topbar .brand{gap:8px}
+.subpage .topbar .brand-mark{flex:0 0 34px}
+@media(max-width:800px){
+ .desktop-footer{align-items:flex-start;gap:20px}
+ .desktop-footer>div{min-width:0}
+ .desktop-footer .public-footer-links{justify-content:flex-start;align-items:flex-start;flex-direction:column;gap:11px}
+ .public-footer-contact{align-items:flex-start}
+ .public-footer-contact>span{max-width:100%;text-align:left}
+ .institutional-copy{padding:23px 20px;font-size:12px}
+ .institutional-contact{padding:20px}
+}
+@media(max-width:480px){
+ .mobile-footer .public-footer-links{gap:10px}
+ .mobile-footer .public-footer-links a{font-size:9px}
+ .mobile-footer .public-social-links{justify-content:center;gap:10px}
+ .mobile-footer .public-social-links a{font-size:9px}
+ .desktop-footer{flex-direction:column}
+ .desktop-footer .footer-copy{align-self:flex-start}
+ .subpage .topbar{padding:0 5%}
+ .subpage-content{padding-top:48px}
+}
