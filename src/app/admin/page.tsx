@@ -25,7 +25,7 @@ export default async function AdminPage() {
     sql`SELECT setting_value FROM site_settings WHERE setting_key = 'public_site' LIMIT 1`,
   ]);
 
-  const siteSettings = { contactEmail: "", phone: "", address: "", aboutTitle: "Qui sommes-nous ?", aboutBody: "", privacyBody: "", facebook: "", instagram: "", tiktok: "", linkedin: "", ...(siteSettingRows[0]?.setting_value as Record<string, string> | undefined) };
+  const siteSettings = { contactEmail: "", phone: "", address: "", aboutTitle: "Qui sommes-nous ?", aboutBody: "", privacyBody: "", facebook: "", instagram: "", tiktok: "", linkedin: "", natcashNumber: "", moncashNumber: "", ...(siteSettingRows[0]?.setting_value as Record<string, string> | undefined) };
 
   const modules = rawModules.map(module => ({
     ...module,
