@@ -405,7 +405,7 @@ export function* generateSynoraQuestionAnswerVariants(): Generator<{
         for (const target of intent.targets) {
           for (const ending of QUESTION_ENDINGS) {
             yield {
-              question: \`${opener} ${action} ${target}${ending}\`,
+              question: `${opener} ${action} ${target}${ending}`,
               topic: intent.id,
               answerHt: intent.answerHt,
               answerFr: intent.answerFr,
