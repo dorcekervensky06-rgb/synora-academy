@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <li><strong>Évaluations :</strong> réponses soumises, notes, résultats, statut et dates des tentatives.</li>
           <li><strong>Certificats :</strong> nom du titulaire, intitulé de la formation, code du certificat, date d’émission et statut de vérification.</li>
           <li><strong>Candidatures de formateur :</strong> titre professionnel, domaines d’expertise, qualifications, expérience, motivation et informations relatives à l’examen de la candidature.</li>
-          <li><strong>Paiements de certificats :</strong> lorsqu’un paiement est enregistré dans la plateforme, montant, méthode déclarée, référence de transaction, statut et informations de vérification. La plateforme ne demande pas le code PIN NatCash ni le mot de passe du portefeuille.</li>
+          <li><strong>Paiements de certificats :</strong> lorsqu’un paiement est enregistré dans la plateforme, montant, méthode déclarée (MonCash ou NatCash), nom complet et numéro de téléphone déclarés par le payeur, référence éventuelle, copie du reçu téléversé, nom du fichier, statut et informations de vérification. Les reçus sont accessibles uniquement aux administrateurs autorisés pour le contrôle du paiement. La plateforme ne demande pas le code PIN ni le mot de passe du portefeuille.</li>
           <li><strong>Assistance :</strong> informations que vous choisissez de communiquer lorsque vous contactez l’équipe.</li>
         </ul>
         <p>Ne transmettez pas de données sensibles ou de documents personnels qui ne sont pas nécessaires au service. Les formulaires actuels de candidature formateur ne permettent pas le téléversement de documents.</p>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <li>organiser les évaluations, enregistrer les réponses et calculer les résultats ;</li>
           <li>vérifier les conditions d’éligibilité et émettre ou contrôler les certificats ;</li>
           <li>examiner les candidatures de formateurs et gérer les rôles autorisés ;</li>
-          <li>contrôler les paiements de certificats lorsqu’ils sont proposés ;</li>
+          <li>contrôler les paiements de certificats lorsqu’ils sont proposés, y compris examiner les reçus de transfert soumis ;</li>
           <li>répondre aux demandes d’assistance, prévenir les abus et protéger la plateforme.</li>
         </ul>
 
