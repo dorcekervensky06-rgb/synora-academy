@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Payment = { id:string; enrollment_id:string; amount_gds:number; payment_method:string|null; payment_reference:string|null; status:string; created_at:string; verified_at:string|null; full_name:string; email:string; course_title:string };
 
@@ -10,7 +10,7 @@ export function AdminCertificatePayments() {
   const [message,setMessage]=useState("");
   const [loading,setLoading]=useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const response=await fetch("/api/admin/certificate-payments",{cache:"no-store"});
@@ -19,8 +19,8 @@ export function AdminCertificatePayments() {
       setPayments(data.payments || []);
     } catch(error) { setMessage(error instanceof Error ? error.message : "Erreur de chargement."); }
     finally { setLoading(false); }
-  }
-  useEffect(()=>{ void load(); },[]);
+  }, []);
+  useEffect(()=>{ void load(); },[load]);
 
   async function decide(paymentId:string,decision:"verified"|"rejected") {
     setBusy(paymentId);setMessage("");
