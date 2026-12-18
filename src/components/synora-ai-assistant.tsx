@@ -16,7 +16,7 @@ export function SynoraAIAssistant() {
   const [busy,setBusy]=useState(false);
   const [mode,setMode]=useState<"ai"|"guide"|"unknown">("unknown");
   const [messages,setMessages]=useState<Message[]>([
-    {role:"assistant",content:"Bonjour ! Je suis SYNORA AI, ton assistant pour utiliser la plateforme. Je peux te guider dans les formations, les PDF, les évaluations, les certificats et les démarches de ton compte. Je ne réalise pas les devoirs et examens à ta place."}
+    {role:"assistant",content:"Bonjou ! Mwen se SYNORA AI, asistan gid SYNORA Academy. Mwen ka ede w itilize aplikasyon an, jwenn kou, konprann PDF, evalyasyon ak pwosedi sètifika. Mwen pa fè devwa oswa egzamen nan plas etidyan yo."}
   ]);
   const bottomRef=useRef<HTMLDivElement>(null);
 
@@ -50,7 +50,7 @@ export function SynoraAIAssistant() {
       </div>
       {messages.length===1 && <div className="synora-ai-starters">{starters.map(item=><button key={item} type="button" disabled={busy} onClick={()=>void send(undefined,item)}>{item}</button>)}</div>}
       <form className="synora-ai-form" onSubmit={send}><textarea value={input} onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void send();}}} maxLength={2000} rows={2} placeholder="Écris ta question…" aria-label="Votre message à SYNORA AI"/><button type="submit" disabled={busy||!input.trim()} aria-label="Envoyer">➤</button></form>
-      <div className="synora-ai-foot">{mode==="guide"?"Mode guide · Réponses d'orientation":"Les réponses peuvent nécessiter une vérification auprès du support."}</div>
+      <div className="synora-ai-foot">{mode==="guide"?"Mode guide · Réponses d'orientation":"Mode guide sans API externe · Pour les dossiers personnels, contacte le support."}</div>
     </section>}
     <button className={`synora-ai-launcher ${open?"is-open":""}`} type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Fermer SYNORA AI":"Ouvrir SYNORA AI"}>
       {open?<span>×</span>:<><span className="synora-ai-launcher-mark">S<span>.</span></span><span className="synora-ai-launcher-label">SYNORA AI</span></>}
