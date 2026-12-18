@@ -23,7 +23,20 @@ export function BookQuestions({ lessonId }: { lessonId:string }) {
     setCanAsk(Boolean(data.canAsk));
     setCanReply(Boolean(data.canReply));
   }
-  useEffect(()=>{void load();},[lessonId]);
+  useEffect(()=>{
+    let cancelled=false;
+    fetch(`/api/books/${lessonId}/questions`,{cache:"no-store"})
+      .then(async response=>({ok:response.ok,data:await response.json()}))
+      .then(({ok,data})=>{
+        if(cancelled)return;
+        if(!ok){setMessage(data.error || "Impossible de charger les échanges.");return;}
+        setQuestions(data.questions || []);
+        setCanAsk(Boolean(data.canAsk));
+        setCanReply(Boolean(data.canReply));
+      })
+      .catch(()=>{if(!cancelled)setMessage("Impossible de charger les échanges.");});
+    return ()=>{cancelled=true;};
+  },[lessonId]);
 
   async function submitQuestion(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setMessage("");
