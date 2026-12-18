@@ -12,7 +12,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ as
   const sql = getDb();
 
   const eligible = await sql`
-    SELECT a.id, GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score
+    SELECT a.id, e.id AS enrollment_id, GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score
     FROM assessments a
     JOIN courses c ON c.id = a.course_id AND c.publication_status = 'published'
     JOIN enrollments e ON e.course_id = c.id AND e.student_id = ${profileId} AND e.status = 'active'
@@ -20,6 +20,38 @@ export async function POST(_request: Request, { params }: { params: Promise<{ as
     LIMIT 1
   `;
   if (!eligible.length) return NextResponse.json({ error: "Évaluation indisponible ou inscription active requise." }, { status: 404 });
+  const lockedByEarlierCourse = await sql`
+    SELECT previous.id
+    FROM enrollments current_enrollment
+    JOIN enrollments previous ON previous.student_id = current_enrollment.student_id
+      AND previous.enrolled_at < current_enrollment.enrolled_at AND previous.status = 'active'
+    JOIN courses previous_course ON previous_course.id = previous.course_id
+    WHERE current_enrollment.id = ${eligible[0].enrollment_id}
+      AND (
+        EXISTS (
+          SELECT 1 FROM lessons required_lesson
+          JOIN course_modules required_module ON required_module.id = required_lesson.module_id
+          LEFT JOIN lesson_progress progress ON progress.lesson_id = required_lesson.id
+            AND progress.enrollment_id = previous.id AND progress.completed = TRUE
+          WHERE required_module.course_id = previous.course_id
+            AND required_lesson.is_published = TRUE AND required_lesson.is_required = TRUE
+            AND progress.lesson_id IS NULL
+        )
+        OR EXISTS (
+          SELECT 1 FROM assessments required_assessment
+          WHERE required_assessment.course_id = previous.course_id
+            AND required_assessment.is_published = TRUE AND required_assessment.is_required = TRUE
+            AND NOT EXISTS (
+              SELECT 1 FROM assessment_attempts attempt
+              WHERE attempt.assessment_id = required_assessment.id
+                AND attempt.student_id = previous.student_id AND attempt.passed = TRUE
+                AND attempt.score >= GREATEST(80, COALESCE(required_assessment.passing_score, previous_course.passing_score, 80))
+            )
+        )
+      )
+    LIMIT 1
+  `;
+  if (lockedByEarlierCourse.length) return NextResponse.json({ error: "Terminez la formation précédente avant d’accéder à cette évaluation." }, { status: 403 });
 
   const passed = await sql`
     SELECT 1 FROM assessment_attempts
