@@ -317,7 +317,7 @@ function normalizeText(value: string) {
 function detectLanguage(message: string): SynoraGuideLanguage {
   const q = normalizeText(message);
   const htSignals = [
-    "mwen", "kijan", "kote", "pou m", "pou mwen", "eske", "tanpri", "bonjou", "bonswa", "sak pase", "ou",
+    "mwen", "kijan", "kote", "pou m", "pou mwen", "eske", "tanpri", "bonjou", "bonswa", "sak pase",
     "peman", "setifika", "m pa", "mwen pa", "ki jan", "fomate",
     "aprann", "enskri", "kont mwen", "m ap",
   ];
