@@ -5,14 +5,14 @@ import { CertificateIssuer } from "@/components/certificate-issuer";
 
 export const dynamic = "force-dynamic";
 
-type CertificateRow = { certificate_code: string; recipient_name: string; course_title: string; issued_at: string; verification_status: "valid" | "revoked" };
+type CertificateRow = { certificate_code: string; recipient_name: string; recipient_email: string | null; course_title: string; issued_at: string; verification_status: "valid" | "revoked" };
 type EligibleEnrollment = { enrollment_id: string; full_name: string; course_title: string; recipient_email: string };
 
 export default async function AdminCertificatesPage() {
   const user = await requireAdmin();
   const sql = getDb();
   const [certificateRows, eligibleRows] = await Promise.all([
-    sql`SELECT certificate_code, recipient_name, course_title, issued_at, verification_status
+    sql`SELECT certificate_code, recipient_name, recipient_email, course_title, issued_at, verification_status
          FROM certificates ORDER BY issued_at DESC LIMIT 200`,
     sql`SELECT e.id AS enrollment_id, p.full_name, c.title AS course_title, cr.recipient_email
          FROM enrollments e
@@ -74,7 +74,7 @@ export default async function AdminCertificatesPage() {
       <CertificateIssuer enrollments={eligible} />
       <div className="admin-course-list"><h2>Certificats émis ({certificates.length})</h2>
         {certificates.length ? certificates.map((item) => <article key={item.certificate_code}>
-          <div><strong>{item.course_title}</strong><small>{item.recipient_name} · {item.certificate_code} · {item.verification_status === "valid" ? "Valide" : "Révoqué"}</small></div>
+          <div><strong>{item.course_title}</strong><small>{item.recipient_name} · {item.certificate_code} · {item.verification_status === "valid" ? "Valide" : "Révoqué"}</small><small>Adresse de réception : {item.recipient_email || "Non renseignée"}</small></div>
           <Link className="small-action" href={`/certificates/${item.certificate_code}`}>Vérifier</Link>
         </article>) : <p>Aucun certificat émis pour le moment.</p>}
       </div>
