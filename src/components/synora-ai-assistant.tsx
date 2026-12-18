@@ -15,6 +15,8 @@ export function SynoraAIAssistant() {
   const [input,setInput]=useState("");
   const [busy,setBusy]=useState(false);
   const [mode,setMode]=useState<"ai"|"guide"|"unknown">("unknown");
+  const [knowledgeTopics,setKnowledgeTopics]=useState(0);
+  const [questionVariants,setQuestionVariants]=useState(0);
   const [messages,setMessages]=useState<Message[]>([
     {role:"assistant",content:"Bonjou ! Mwen se SYNORA AI, asistan gid SYNORA Academy. Mwen ka ede w itilize aplikasyon an, jwenn kou, konprann PDF, evalyasyon ak pwosedi sètifika. Mwen pa fè devwa oswa egzamen nan plas etidyan yo."}
   ]);
@@ -33,7 +35,9 @@ export function SynoraAIAssistant() {
       const data=await response.json();
       if(!response.ok)throw new Error(data.error || "L'assistant est momentanément indisponible.");
       setMessages(current=>[...current,{role:"assistant",content:data.reply}]);
-      setMode(data.mode || "ai");
+      setMode(data.mode || "guide");
+      setKnowledgeTopics(Number(data.knowledgeTopics) || 0);
+      setQuestionVariants(Number(data.questionVariants) || 0);
     } catch(error) {
       setMessages(current=>[...current,{role:"assistant",content:error instanceof Error?error.message:"Impossible de joindre SYNORA AI. Réessaie dans un instant."}]);
     } finally {setBusy(false);}
@@ -50,7 +54,7 @@ export function SynoraAIAssistant() {
       </div>
       {messages.length===1 && <div className="synora-ai-starters">{starters.map(item=><button key={item} type="button" disabled={busy} onClick={()=>void send(undefined,item)}>{item}</button>)}</div>}
       <form className="synora-ai-form" onSubmit={send}><textarea value={input} onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void send();}}} maxLength={2000} rows={2} placeholder="Écris ta question…" aria-label="Votre message à SYNORA AI"/><button type="submit" disabled={busy||!input.trim()} aria-label="Envoyer">➤</button></form>
-      <div className="synora-ai-foot">{mode==="guide"?"Mòd gid · Repons oryantasyon":"Mode guide sans API externe · Pour les dossiers personnels, contacte le support."}</div>
+      <div className="synora-ai-foot">{questionVariants > 0 ? `Baz gid : ${knowledgeTopics} sijè · ${questionVariants.toLocaleString("fr-FR")} fòm kesyon posib` : mode==="guide"?"Mòd gid · Repons oryantasyon":"Mòd gid san API ekstèn · Pou dosye pèsonèl, kontakte sipò."}</div>
     </section>}
     <button className={`synora-ai-launcher ${open?"is-open":""}`} type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Fermer SYNORA AI":"Ouvrir SYNORA AI"}>
       {open?<span>×</span>:<><span className="synora-ai-launcher-mark">S<span>.</span></span><span className="synora-ai-launcher-label">SYNORA AI</span></>}
