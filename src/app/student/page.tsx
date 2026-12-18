@@ -23,7 +23,12 @@ type EnrollmentRow = {
   certificate_request_status: string | null;
   certificate_request_email: string | null;
   certificate_request_note: string | null;
+  required_lessons: number;
+  required_assessments: number;
+  passed_required_assessments: number;
 };
+
+type AttemptRow = { course_title: string; assessment_title: string; score: number; passed: boolean; submitted_at: string; passing_score: number };
 
 type CertificateRow = {
   enrollment_id: string;
@@ -50,12 +55,21 @@ export default async function StudentPage() {
            latest_payment.status AS payment_status,
            latest_payment.payment_reference,
            cr.status AS certificate_request_status,
-           cr.recipient_email AS certificate_request_email,\n           cr.review_note AS certificate_request_note
+           cr.recipient_email AS certificate_request_email,\n           cr.review_note AS certificate_request_note,
+           COUNT(DISTINCT l.id) FILTER (WHERE l.is_required = TRUE)::int AS required_lessons,
+           COUNT(DISTINCT a.id) FILTER (WHERE a.is_required = TRUE AND a.is_published = TRUE)::int AS required_assessments,
+           COUNT(DISTINCT a.id) FILTER (WHERE a.is_required = TRUE AND a.is_published = TRUE AND EXISTS (
+             SELECT 1 FROM assessment_attempts passed_attempt
+             WHERE passed_attempt.assessment_id = a.id AND passed_attempt.student_id = e.student_id
+               AND passed_attempt.passed = TRUE
+               AND passed_attempt.score >= GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80))
+           ))::int AS passed_required_assessments
     FROM enrollments e
     JOIN courses c ON c.id = e.course_id
     LEFT JOIN course_modules m ON m.course_id = c.id
     LEFT JOIN lessons l ON l.module_id = m.id AND l.is_published = TRUE
     LEFT JOIN lesson_progress lp ON lp.enrollment_id = e.id AND lp.lesson_id = l.id
+    LEFT JOIN assessments a ON a.course_id = c.id AND a.is_published = TRUE
     LEFT JOIN LATERAL (
       SELECT cp.status, cp.payment_reference
       FROM certificate_payments cp
@@ -66,9 +80,20 @@ export default async function StudentPage() {
     LEFT JOIN certificate_requests cr ON cr.enrollment_id = e.id
     WHERE e.student_id = ${profileId}
     GROUP BY e.id, c.title, c.slug, e.status, c.certificate_enabled, c.certificate_fee_gds,
-             latest_payment.status, latest_payment.payment_reference, cr.status, cr.recipient_email
+             latest_payment.status, latest_payment.payment_reference, cr.status, cr.recipient_email, cr.review_note
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
+  const attempts = await sql`
+    SELECT c.title AS course_title, a.title AS assessment_title,
+           at.score, at.passed, at.submitted_at,
+           GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score
+    FROM assessment_attempts at
+    JOIN assessments a ON a.id = at.assessment_id
+    JOIN courses c ON c.id = a.course_id
+    WHERE at.student_id = ${profileId}
+    ORDER BY at.submitted_at DESC
+    LIMIT 100
+  ` as unknown as AttemptRow[];
   const roleRows = await sql`
     SELECT BOOL_OR(r.code = 'instructor') AS is_instructor,
            BOOL_OR(r.code IN ('admin', 'super_admin')) AS is_admin
@@ -98,9 +123,16 @@ export default async function StudentPage() {
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES FORMATIONS</div><h2>Mon apprentissage</h2>
         {enrollments.length ? enrollments.map(item => {
-          const percent = item.total_lessons ? Math.round((item.completed_lessons / item.total_lessons) * 100) : 0;
-          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_lessons}/{item.total_lessons} leçons · {percent}%</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
+          const percent = item.required_lessons ? Math.round((item.completed_lessons / item.required_lessons) * 100) : 0;
+          const academicDone = item.completed_lessons >= item.required_lessons && item.passed_required_assessments >= item.required_assessments;
+          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_lessons}/{item.required_lessons} leçons obligatoires · {item.passed_required_assessments}/{item.required_assessments} évaluations validées · {percent}%</small><small>{item.status === "completed" || academicDone ? "Formation terminée" : "Formation en cours"}</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
         }) : <div className="empty-state"><h2>Vous n’êtes inscrit à aucune formation.</h2><p>Parcourez le catalogue et choisissez votre premier parcours d’apprentissage.</p><Link className="primary-btn" href="/courses">Explorer le catalogue <span>→</span></Link></div>}
+      </div>
+      <div className="admin-course-list"><div className="eyebrow">SUIVI ACADÉMIQUE</div><h2>Résultats des évaluations</h2>
+        {attempts.length ? attempts.map((attempt,index) => <article key={attempt.assessment_title + attempt.submitted_at + index}>
+          <div><strong>{attempt.assessment_title}</strong><small>{attempt.course_title} · {new Date(attempt.submitted_at).toLocaleDateString("fr-FR")} · Seuil : {attempt.passing_score}%</small></div>
+          <span className="status-pill">{Number(attempt.score).toLocaleString("fr-FR")}% · {attempt.passed ? "Réussi" : "À reprendre"}</span>
+        </article>) : <p>Vos résultats apparaîtront ici après vos premières évaluations.</p>}
       </div>
       <div className="admin-course-list"><div className="eyebrow">PAIEMENT DES CERTIFICATS</div><h2>Mes demandes de certificat</h2>
         {enrollments.filter(item => item.status === "completed" && item.certificate_enabled).length
