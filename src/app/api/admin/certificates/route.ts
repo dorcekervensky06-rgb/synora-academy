@@ -67,10 +67,30 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   if (!(await hasAdminAccess())) return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
-  let body: { certificateCode?: string; status?: "valid" | "revoked"; action?: "mark_delivered" };
+  let body: { certificateCode?: string; status?: "valid" | "revoked"; action?: "mark_delivered" | "reject_request"; enrollmentId?: string; reviewNote?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Données invalides." }, { status: 400 }); }
   if (!body.certificateCode) return NextResponse.json({ error: "Code de certificat manquant." }, { status: 400 });
   const sql = getDb();
+
+  if (body.action === "reject_request") {
+    if (!body.enrollmentId || !/^[0-9a-f-]{36}$/i.test(body.enrollmentId)) return NextResponse.json({ error: "Inscription non valide." }, { status: 400 });
+    const note = (body.reviewNote || "").trim();
+    if (note.length < 10 || note.length > 500) return NextResponse.json({ error: "Le motif doit contenir entre 10 et 500 caractères." }, { status: 400 });
+    const { data } = await auth.getSession();
+    const user = data?.user;
+    if (!user) return NextResponse.json({ error: "Session expirée." }, { status: 401 });
+    const profiles = await sql`SELECT id FROM profiles WHERE auth_user_id = ${user.id} AND status = 'active' LIMIT 1`;
+    if (!profiles.length) return NextResponse.json({ error: "Profil administrateur introuvable." }, { status: 403 });
+    const rejected = await sql`
+      UPDATE certificate_requests
+      SET status = 'rejected', review_note = ${note}, reviewed_by = ${profiles[0].id}, reviewed_at = NOW()
+      WHERE enrollment_id = ${body.enrollmentId} AND status IN ('pending', 'reviewing')
+      RETURNING id, status, review_note, reviewed_at
+    `;
+    if (!rejected.length) return NextResponse.json({ error: "Demande introuvable ou déjà traitée." }, { status: 409 });
+    return NextResponse.json({ request: rejected[0] });
+  }
+
   if (body.action === "mark_delivered") {
     const { data } = await auth.getSession();
     const user = data?.user;
