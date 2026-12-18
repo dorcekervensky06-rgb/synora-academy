@@ -32,7 +32,7 @@ export function CertificateRequestForm({ enrollmentId, accountEmail, requestStat
     <p>Adresse de réception : {requestEmail || email}</p>
     <p>Après vérification du dossier, le certificat sera transmis dans un délai maximal de 24 heures.</p>
   </div>;
-  if (status === "issued") return <div className="notice">Votre certificat a été préparé. Consultez votre adresse e-mail et contactez l’administration si vous ne l’avez pas reçu.</div>;
+  if (status === "issued") return <div className="notice">Votre certificat a été approuvé et enregistré. L’administration vous le transmettra à cette adresse e-mail dans le délai annoncé.</div>;
   if (status === "rejected") return <div className="notice">Votre demande nécessite une vérification complémentaire. Contactez l’administration avant toute nouvelle démarche.</div>;
 
   return <form className="auth-form" onSubmit={submit}>
