@@ -40,7 +40,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
   const session=await auth.getSession();
   const user=session.data?.user;
   const profileId = user ? await syncStudentProfile({ id: user.id, email: user.email, name: user.name }) : null;
-  const assessments = profileId ? await sql`
+  const enrollmentRows = profileId ? await sql`
+    SELECT id, status FROM enrollments
+    WHERE course_id = ${course.id} AND student_id = ${profileId}
+    LIMIT 1
+  ` as unknown as {id:string;status:string}[] : [];
+  const alreadyEnrolled = enrollmentRows.length > 0 && enrollmentRows[0].status !== "cancelled";
+  const assessments = profileId && enrollmentRows[0]?.status === "active" ? await sql`
     SELECT a.id, a.title, a.assessment_type, a.passing_score
     FROM assessments a
     JOIN enrollments e ON e.course_id = a.course_id AND e.student_id = ${profileId} AND e.status = 'active'
@@ -54,7 +60,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
       <h1>{course.title}</h1>
       <p className="sublead">{course.summary || course.description || "Découvrez le programme de cette formation."}</p>
       <div className="course-meta"><span>{course.language.toUpperCase()}</span><span>{course.level === "beginner" ? "Débutant" : course.level === "intermediate" ? "Intermédiaire" : course.level === "advanced" ? "Avancé" : "Tous niveaux"}</span>{course.estimated_hours ? <span>{course.estimated_hours} heures</span> : null}<span>Note minimale : {course.passing_score}%</span><span>Certificat : {course.certificate_fee_gds.toLocaleString("fr-FR")} GDS</span></div>
-      <div className="notice"><strong>Information sur le certificat :</strong> les frais de délivrance sont de {Number(course.certificate_fee_gds).toLocaleString("fr-FR")} GDS. Ils sont payables uniquement si vous souhaitez obtenir le certificat, après avoir satisfait aux conditions pédagogiques. Le suivi de la formation et les évaluations ne nécessitent pas l’achat du certificat.</div>{user ? <EnrollButton courseId={course.id}/> : <Link className="primary-btn" href="/auth/sign-in">Connectez-vous pour vous inscrire <span>→</span></Link>}
+      <div className="notice"><strong>Information sur le certificat :</strong> les frais de délivrance sont de {Number(course.certificate_fee_gds).toLocaleString("fr-FR")} GDS. Ils sont payables uniquement si vous souhaitez obtenir le certificat, après avoir satisfait aux conditions pédagogiques. Le suivi de la formation et les évaluations ne nécessitent pas l’achat du certificat.</div>{user ? <EnrollButton courseId={course.id} initialEnrolled={alreadyEnrolled}/> : <Link className="primary-btn" href="/auth/sign-in">Connectez-vous pour vous inscrire <span>→</span></Link>}
       {course.instructor_name ? <section className="admin-course-list instructor-public-profile" aria-labelledby="instructor-profile-title"><div className="eyebrow">ÉQUIPE PÉDAGOGIQUE</div><h2 id="instructor-profile-title">Votre formateur</h2><article className="module-editor-card"><div className="module-editor-heading"><div><strong>{course.instructor_name}</strong>{course.instructor_title ? <small>{course.instructor_title}</small> : null}{course.instructor_id ? <Link className="small-action" href={`/instructors/${course.instructor_id}`}>Voir le profil complet →</Link> : null}</div><span className="status-pill">Formateur SYNORA</span></div>{course.instructor_bio ? <p>{course.instructor_bio}</p> : null}{course.instructor_expertise ? <p><strong>Domaines d’expertise :</strong> {course.instructor_expertise}</p> : null}{course.instructor_qualifications ? <p><strong>Diplômes et qualifications :</strong> {course.instructor_qualifications}</p> : null}</article></section> : null}
       <div className="admin-course-list"><div className="eyebrow">PROGRAMME</div><h2>Modules et leçons</h2>
         {modules.length ? modules.map((module,index)=><article className="module-editor-card" key={module.id}><div className="module-editor-heading"><div><strong>{index+1}. {module.title}</strong><small>{module.description || ""}</small></div><span className="status-pill">{module.lessons.length} leçon(s)</span></div>{module.lessons.map(lesson=><Link className="lesson-row" key={lesson.id} href={`/learn/${course.slug}/${lesson.id}`}><span>{lesson.title}</span><small>{lesson.content_type}{lesson.duration_minutes ? ` · ${lesson.duration_minutes} min` : ""} →</small></Link>)}</article>) : <p>Le programme détaillé sera publié prochainement.</p>}
