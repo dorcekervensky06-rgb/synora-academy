@@ -73,12 +73,6 @@ export default async function AdminCertificatesPage() {
       <h1>Registre des <em>certificats.</em></h1>
       <p className="sublead">Connecté en tant que {user.email}. Chaque demande est examinée individuellement : identité du compte, adresse e-mail, parcours, évaluations et paiement confirmé. Le certificat ne peut être émis qu’après cette vérification.</p>
       <CertificateIssuer enrollments={eligible} issuedCertificates={certificates} />
-      <div className="admin-course-list"><h2>Certificats émis ({certificates.length})</h2>
-        {certificates.length ? certificates.map((item) => <article key={item.certificate_code}>
-          <div><strong>{item.course_title}</strong><small>{item.recipient_name} · {item.certificate_code} · {item.verification_status === "valid" ? "Valide" : "Révoqué"}</small><small>Adresse de réception : {item.recipient_email || "Non renseignée"}</small><small>{item.delivered_at ? "Transmis le " + new Date(item.delivered_at).toLocaleString("fr-FR") : "En attente de transmission"}</small></div>
-          <Link className="small-action" href={`/certificates/${item.certificate_code}`}>Vérifier</Link>
-        </article>) : <p>Aucun certificat émis pour le moment.</p>}
-      </div>
     </section>
   </main>;
 }
