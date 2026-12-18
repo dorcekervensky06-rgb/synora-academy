@@ -11,7 +11,6 @@ export function AdminCertificatePayments() {
   const [loading,setLoading]=useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const response=await fetch("/api/admin/certificate-payments",{cache:"no-store"});
       const data=await response.json();
@@ -56,6 +55,6 @@ export function AdminCertificatePayments() {
         <button className="small-action" type="button" disabled={busy!==null} onClick={()=>decide(payment.id,"rejected")}>Rejeter</button>
       </div> : <span className="status-pill">{payment.status==="verified"?"Vérifié":"Rejeté"}</span>}
     </article>) : <p>Aucune demande de paiement pour le moment.</p>}
-    <button className="small-action" type="button" onClick={()=>void load()} disabled={loading}>Actualiser</button>
+    <button className="small-action" type="button" onClick={()=>{setLoading(true);void load();}} disabled={loading}>Actualiser</button>
   </section>;
 }
