@@ -16,6 +16,7 @@ type EnrollmentRow = {
   status: string;
   total_lessons: number;
   completed_lessons: number;
+  completed_required_lessons: number;
   certificate_enabled: boolean;
   certificate_fee_gds: number;
   payment_status: string | null;
@@ -49,8 +50,9 @@ export default async function StudentPage() {
   const publicSettings = (settingsRows[0]?.setting_value || {}) as { natcashNumber?: string; moncashNumber?: string };
   const enrollments = await sql`
     SELECT e.id AS enrollment_id, c.title, c.slug, e.status,
-           COUNT(l.id)::int AS total_lessons,
-           COUNT(lp.lesson_id) FILTER (WHERE lp.completed)::int AS completed_lessons,
+           COUNT(DISTINCT l.id)::int AS total_lessons,
+           COUNT(DISTINCT lp.lesson_id) FILTER (WHERE lp.completed)::int AS completed_lessons,
+           COUNT(DISTINCT lp.lesson_id) FILTER (WHERE lp.completed AND l.is_required = TRUE)::int AS completed_required_lessons,
            c.certificate_enabled, c.certificate_fee_gds,
            latest_payment.status AS payment_status,
            latest_payment.payment_reference,
@@ -123,9 +125,9 @@ export default async function StudentPage() {
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES FORMATIONS</div><h2>Mon apprentissage</h2>
         {enrollments.length ? enrollments.map(item => {
-          const percent = item.required_lessons ? Math.round((item.completed_lessons / item.required_lessons) * 100) : 0;
-          const academicDone = item.completed_lessons >= item.required_lessons && item.passed_required_assessments >= item.required_assessments;
-          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_lessons}/{item.required_lessons} leçons obligatoires · {item.passed_required_assessments}/{item.required_assessments} évaluations validées · {percent}%</small><small>{item.status === "completed" || academicDone ? "Formation terminée" : "Formation en cours"}</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
+          const percent = item.required_lessons ? Math.round((item.completed_required_lessons / item.required_lessons) * 100) : 0;
+          const academicDone = item.completed_required_lessons >= item.required_lessons && item.passed_required_assessments >= item.required_assessments;
+          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_required_lessons}/{item.required_lessons} leçons obligatoires · {item.passed_required_assessments}/{item.required_assessments} évaluations validées · {percent}%</small><small>{item.status === "completed" || academicDone ? "Formation terminée" : "Formation en cours"}</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
         }) : <div className="empty-state"><h2>Vous n’êtes inscrit à aucune formation.</h2><p>Parcourez le catalogue et choisissez votre premier parcours d’apprentissage.</p><Link className="primary-btn" href="/courses">Explorer le catalogue <span>→</span></Link></div>}
       </div>
       <div className="admin-course-list"><div className="eyebrow">SUIVI ACADÉMIQUE</div><h2>Résultats des évaluations</h2>
