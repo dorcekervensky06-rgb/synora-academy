@@ -61,12 +61,23 @@ export async function POST(request: NextRequest) {
     if (duplicate.length) return NextResponse.json({ error: "Cette référence de transaction a déjà été soumise." }, { status: 409 });
   }
 
-  const inserted = await sql`
-    INSERT INTO certificate_payments
-      (enrollment_id, amount_gds, payment_method, payment_reference, payer_name, payer_phone, proof_data_url, proof_content_type, proof_file_name, status)
-    VALUES
-      (${body.enrollmentId}, ${enrollment.certificate_fee_gds}, ${body.paymentMethod}, ${reference}, ${payerName}, ${payerPhone}, ${body.proofDataUrl}, ${proofContentType}, ${proofFileName}, 'pending')
-    RETURNING id, amount_gds, payment_method, payment_reference, status, created_at
-  `;
+  let inserted;
+  try {
+    inserted = await sql`
+      INSERT INTO certificate_payments
+        (enrollment_id, amount_gds, payment_method, payment_reference, payer_name, payer_phone, proof_data_url, proof_content_type, proof_file_name, status)
+      VALUES
+        (${body.enrollmentId}, ${enrollment.certificate_fee_gds}, ${body.paymentMethod}, ${reference}, ${payerName}, ${payerPhone}, ${body.proofDataUrl}, ${proofContentType}, ${proofFileName}, 'pending')
+      RETURNING id, amount_gds, payment_method, payment_reference, status, created_at
+    `;
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error
+      ? (error as { code?: string }).code
+      : undefined;
+    if (code === "23505") {
+      return NextResponse.json({ error: "Une demande active existe déjà pour cette inscription ou cette référence de transaction." }, { status: 409 });
+    }
+    throw error;
+  }
   return NextResponse.json({ payment: inserted[0] }, { status: 201 });
 }
