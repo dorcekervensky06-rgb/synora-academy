@@ -7,6 +7,7 @@ import { AdminAssessmentManager } from "@/components/admin-assessment-manager";
 import { AdminInstructorManager } from "@/components/admin-instructor-manager";
 import { AdminInstructorApplications } from "@/components/admin-instructor-applications";
 import { AdminSiteSettings } from "@/components/admin-site-settings";
+import { AdminCertificatePayments } from "@/components/admin-certificate-payments";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,8 @@ export default async function AdminPage() {
         <article><span>02</span><h2>Contenus</h2><p>Structurer les formations en modules et leçons.</p></article>
         <article><span>03</span><h2>Apprenants</h2><p>Les profils étudiants sont synchronisés après connexion.</p></article>
       </div>
-      <div className="notice"><Link href="/admin/certificates">Gérer les certificats et les vérifications ↗</Link></div>
+      <div className="notice"><Link href="/admin/certificate-payments">Examiner les paiements des certificats ↗</Link><br /><Link href="/admin/certificates">Gérer les certificats et les vérifications ↗</Link></div>
+      <AdminCertificatePayments />
       <AdminSiteSettings initialSettings={siteSettings} />
       <AdminCourseManager categories={categories as {id:string;name:string}[]} initialCourses={courses as {id:string;title:string;slug:string;publication_status:string;passing_score:number;certificate_fee_gds:number}[]} />
       <AdminInstructorApplications initialApplications={instructorApplications as {id:string;full_name:string;email:string;professional_title:string;expertise:string;qualifications:string;experience:string;motivation:string;status:"pending"|"approved"|"rejected";submitted_at:string;review_note:string|null}[]} />
