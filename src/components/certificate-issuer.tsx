@@ -55,7 +55,7 @@ export function CertificateIssuer({ enrollments, issuedCertificates }: { enrollm
     {issued.length ? issued.map(item => <article key={item.certificate_code}>
       <div><strong>{item.course_title}</strong><small>{item.recipient_name} · {item.certificate_code}</small><small>{item.recipient_email || "E-mail non renseigné"}</small><small>{item.delivered_at ? "Transmis le " + new Date(item.delivered_at).toLocaleString("fr-FR") : "En attente de transmission"}</small></div>
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        <Link className="small-action" href={"/certificates/" + item.certificate_code + "/print"} target="_blank">Imprimer / PDF</Link>
+        <Link className="small-action" href={"/certificates/" + item.certificate_code} target="_blank">Vérifier</Link><Link className="small-action" href={"/certificates/" + item.certificate_code + "/print"} target="_blank">Imprimer / PDF</Link>
         {!item.delivered_at && <button className="small-action" type="button" disabled={busy !== null} onClick={() => markDelivered(item.certificate_code)}>{busy === item.certificate_code ? "Traitement…" : "Marquer transmis"}</button>}
       </div>
     </article>) : <p>Aucun certificat émis à transmettre.</p>}
