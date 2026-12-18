@@ -50,11 +50,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{sl
     SELECT previous.id
     FROM enrollments previous
     JOIN courses previous_course ON previous_course.id = previous.course_id
-    JOIN courses previous_course ON previous_course.id = previous.course_id
     WHERE previous.student_id = ${profileId} AND previous.status = 'active'
-      AND (
-        ${enrollmentRows[0]?.id ? sql`previous.enrolled_at < (SELECT enrolled_at FROM enrollments WHERE id = ${enrollmentRows[0].id})` : sql`TRUE`}
-      )
+      AND (${enrollmentRows[0]?.id ?? null}::uuid IS NULL OR previous.enrolled_at < (SELECT enrolled_at FROM enrollments WHERE id = ${enrollmentRows[0]?.id ?? null}))
       AND (
         EXISTS (
           SELECT 1 FROM lessons required_lesson
