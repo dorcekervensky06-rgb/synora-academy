@@ -5,6 +5,7 @@ import { syncStudentProfile } from "@/lib/profile";
 import { getDb } from "@/lib/db";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CertificatePaymentForm } from "@/components/certificate-payment-form";
+import { CertificateRequestForm } from "@/components/certificate-request-form";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +20,12 @@ type EnrollmentRow = {
   certificate_fee_gds: number;
   payment_status: string | null;
   payment_reference: string | null;
+  certificate_request_status: string | null;
+  certificate_request_email: string | null;
 };
 
 type CertificateRow = {
+  enrollment_id: string;
   certificate_code: string;
   recipient_name: string;
   course_title: string;
@@ -43,7 +47,9 @@ export default async function StudentPage() {
            COUNT(lp.lesson_id) FILTER (WHERE lp.completed)::int AS completed_lessons,
            c.certificate_enabled, c.certificate_fee_gds,
            latest_payment.status AS payment_status,
-           latest_payment.payment_reference
+           latest_payment.payment_reference,
+           cr.status AS certificate_request_status,
+           cr.recipient_email AS certificate_request_email
     FROM enrollments e
     JOIN courses c ON c.id = e.course_id
     LEFT JOIN course_modules m ON m.course_id = c.id
@@ -56,9 +62,10 @@ export default async function StudentPage() {
       ORDER BY cp.created_at DESC
       LIMIT 1
     ) latest_payment ON TRUE
+    LEFT JOIN certificate_requests cr ON cr.enrollment_id = e.id
     WHERE e.student_id = ${profileId}
     GROUP BY e.id, c.title, c.slug, e.status, c.certificate_enabled, c.certificate_fee_gds,
-             latest_payment.status, latest_payment.payment_reference
+             latest_payment.status, latest_payment.payment_reference, cr.status, cr.recipient_email
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
   const roleRows = await sql`
@@ -70,7 +77,7 @@ export default async function StudentPage() {
   `;
   const canManageAssessments = Boolean(roleRows[0]?.is_instructor || roleRows[0]?.is_admin);
   const certificates = await sql`
-    SELECT c.certificate_code, c.recipient_name, c.course_title, c.issued_at, c.verification_status
+    SELECT c.enrollment_id, c.certificate_code, c.recipient_name, c.course_title, c.issued_at, c.verification_status
     FROM certificates c
     JOIN enrollments e ON e.id = c.enrollment_id
     WHERE e.student_id = ${profileId}
@@ -98,6 +105,12 @@ export default async function StudentPage() {
         {enrollments.filter(item => item.status === "completed" && item.certificate_enabled).length
           ? enrollments.filter(item => item.status === "completed" && item.certificate_enabled).map(item => <CertificatePaymentForm key={item.enrollment_id} enrollmentId={item.enrollment_id} courseTitle={item.title} fee={item.certificate_fee_gds} paymentStatus={item.payment_status} paymentReference={item.payment_reference} natcashNumber={publicSettings.natcashNumber} moncashNumber={publicSettings.moncashNumber} />)
           : <p>Les demandes de paiement apparaîtront ici lorsque votre formation sera terminée et admissible au certificat.</p>}
+        {enrollments.filter(item => item.status === "completed" && item.certificate_enabled && item.payment_status === "verified" && !certificates.some(certificate => certificate.enrollment_id === item.enrollment_id)).map(item =>
+          <article key={item.enrollment_id + "-request"} className="module-editor-card">
+            <strong>{item.title}</strong>
+            <CertificateRequestForm enrollmentId={item.enrollment_id} accountEmail={user.email || ""} requestStatus={item.certificate_request_status} requestEmail={item.certificate_request_email} />
+          </article>
+        )}
       </div>
       <div className="admin-course-list"><div className="eyebrow">MES CERTIFICATS</div><h2>Certificats obtenus</h2>
         {certificates.length ? certificates.map(certificate => <article key={certificate.certificate_code}><div><strong>{certificate.course_title}</strong><small>{certificate.recipient_name} · {new Date(certificate.issued_at).toLocaleDateString("fr-FR")} · {certificate.verification_status === "valid" ? "Valide" : "Révoqué"}</small></div><Link className="small-action" href={`/certificates/${certificate.certificate_code}`}>Vérifier</Link></article>) : <p>Aucun certificat n’est encore associé à votre compte.</p>}
