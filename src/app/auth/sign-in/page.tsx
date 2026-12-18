@@ -101,7 +101,7 @@ export default function SignInPage() {
         {mode === "verify" && <button type="button" className="resend-code" disabled={busy} onClick={resendCode}>Renvoyer le code</button>}
         {mode === "sign-in" && <p className="auth-switch"><Link href="/auth/forgot-password">Mot de passe oublié ?</Link></p>}
         <p className="auth-switch">{mode === "verify" ? "Vous souhaitez revenir à la connexion ?" : mode === "sign-in" ? "Vous n’avez pas encore de compte ?" : "Vous avez déjà un compte ?"} <button type="button" onClick={()=>{setMode(mode === "sign-in" ? "sign-up" : "sign-in");setMessage("");setOtp("");}}>{mode === "sign-in" ? "Créer un compte" : "Retour à la connexion"}</button></p>
-        <p className="auth-footnote">Les données de compte sont utilisées pour gérer votre accès et votre progression pédagogique.</p>
+        <p className="auth-footnote">Les données de compte sont utilisées pour gérer votre accès et votre progression pédagogique. En créant un compte, vous reconnaissez avoir pris connaissance de notre <Link href="/privacy">Politique de confidentialité</Link> et de nos <Link href="/terms">Conditions générales d’utilisation</Link>.</p>
       </section>
     </main>
   );
