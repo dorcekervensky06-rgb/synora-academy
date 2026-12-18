@@ -152,9 +152,12 @@ CREATE TABLE IF NOT EXISTS assessment_attempt_sessions (
   status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','submitted','forfeited')),
   started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   submitted_at TIMESTAMPTZ,
-  forfeited_at TIMESTAMPTZ,
-  UNIQUE (assessment_id, student_id)
+  forfeited_at TIMESTAMPTZ
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_assessment_attempt_sessions_one_active
+  ON assessment_attempt_sessions (assessment_id, student_id)
+  WHERE status = 'in_progress';
 
 CREATE TABLE IF NOT EXISTS certificate_payments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
