@@ -22,6 +22,7 @@ type EnrollmentRow = {
   payment_reference: string | null;
   certificate_request_status: string | null;
   certificate_request_email: string | null;
+  certificate_request_note: string | null;
 };
 
 type CertificateRow = {
@@ -49,7 +50,7 @@ export default async function StudentPage() {
            latest_payment.status AS payment_status,
            latest_payment.payment_reference,
            cr.status AS certificate_request_status,
-           cr.recipient_email AS certificate_request_email
+           cr.recipient_email AS certificate_request_email,\n           cr.review_note AS certificate_request_note
     FROM enrollments e
     JOIN courses c ON c.id = e.course_id
     LEFT JOIN course_modules m ON m.course_id = c.id
@@ -108,7 +109,7 @@ export default async function StudentPage() {
         {enrollments.filter(item => item.status === "completed" && item.certificate_enabled && item.payment_status === "verified" && !certificates.some(certificate => certificate.enrollment_id === item.enrollment_id)).map(item =>
           <article key={item.enrollment_id + "-request"} className="module-editor-card">
             <strong>{item.title}</strong>
-            <CertificateRequestForm enrollmentId={item.enrollment_id} accountEmail={user.email || ""} requestStatus={item.certificate_request_status} requestEmail={item.certificate_request_email} />
+            <CertificateRequestForm enrollmentId={item.enrollment_id} accountEmail={user.email || ""} requestStatus={item.certificate_request_status} requestEmail={item.certificate_request_email} reviewNote={item.certificate_request_note} />
           </article>
         )}
       </div>
