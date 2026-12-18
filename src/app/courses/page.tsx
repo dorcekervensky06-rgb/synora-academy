@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
+import { auth } from "@/lib/auth/server";
+import { syncStudentProfile } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +10,9 @@ export default async function CoursesPage() {
   let courses: {id:string;title:string;summary:string|null;slug:string;language:string;level:string;category_name:string|null;estimated_hours:number|null}[] = [];
   try {
     const sql = getDb();
+    const { data } = await auth.getSession();
+    const user = data?.user;
+    const profileId = user ? await syncStudentProfile({ id: user.id, email: user.email, name: user.name }) : null;
     const results = await Promise.all([
       sql`SELECT id, name, slug FROM categories WHERE is_active = TRUE ORDER BY sort_order, name`,
       sql`SELECT c.id,c.title,c.summary,c.slug,c.language,c.level,c.estimated_hours,cat.name AS category_name
@@ -17,6 +22,39 @@ export default async function CoursesPage() {
     ]);
     categories = results[0] as unknown as typeof categories;
     courses = results[1] as unknown as typeof courses;
+    if (profileId) {
+      const activeCourse = await sql`
+        SELECT e.course_id
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        WHERE e.student_id = ${profileId} AND e.status = 'active'
+          AND (
+            EXISTS (
+              SELECT 1 FROM lessons required_lesson
+              JOIN course_modules required_module ON required_module.id = required_lesson.module_id
+              LEFT JOIN lesson_progress progress ON progress.lesson_id = required_lesson.id
+                AND progress.enrollment_id = e.id AND progress.completed = TRUE
+              WHERE required_module.course_id = e.course_id
+                AND required_lesson.is_published = TRUE AND required_lesson.is_required = TRUE
+                AND progress.lesson_id IS NULL
+            )
+            OR EXISTS (
+              SELECT 1 FROM assessments required_assessment
+              WHERE required_assessment.course_id = e.course_id
+                AND required_assessment.is_published = TRUE AND required_assessment.is_required = TRUE
+                AND NOT EXISTS (
+                  SELECT 1 FROM assessment_attempts attempt
+                  WHERE attempt.assessment_id = required_assessment.id
+                    AND attempt.student_id = e.student_id AND attempt.passed = TRUE
+                    AND attempt.score >= GREATEST(80, COALESCE(required_assessment.passing_score, c.passing_score, 80))
+                )
+            )
+          )
+        ORDER BY e.enrolled_at ASC
+        LIMIT 1
+      `;
+      if (activeCourse.length) courses = courses.filter(course => course.id === activeCourse[0].course_id);
+    }
   } catch {
     // The public catalogue remains available while deployment environment variables are being configured.
   }
