@@ -1,0 +1,63 @@
+import Link from "next/link";
+
+export const metadata = {
+  title: "FAQ | SYNORA Academy",
+  description: "Réponses aux questions fréquentes sur SYNORA Academy, les formations, les évaluations et les certificats.",
+};
+
+const questions = [
+  { category: "Compte et inscription", items: [
+    ["Comment créer un compte sur SYNORA Academy ?", "Accédez à la plateforme, choisissez l’option d’inscription et renseignez les informations demandées. Utilisez une adresse e-mail à laquelle vous avez accès afin de recevoir les communications liées à votre compte."],
+    ["Puis-je modifier le nom associé à mon compte ?", "Le nom renseigné lors de l’inscription est destiné à rester fixe, notamment pour assurer la cohérence des dossiers et des certificats. En cas d’erreur réelle, contactez l’assistance pour demander une vérification."],
+    ["Que faire si j’oublie mon mot de passe ?", "Utilisez la procédure de récupération du mot de passe proposée sur la page de connexion. Ne communiquez jamais votre mot de passe, votre code de validation ou votre code PIN à une autre personne."]
+  ]},
+  { category: "Formations et apprentissage", items: [
+    ["Comment trouver une formation ?", "Consultez la rubrique Formations et explorez les domaines disponibles. Le catalogue est appelé à évoluer progressivement ; seules les formations effectivement publiées et accessibles sur la plateforme sont ouvertes aux apprenants."],
+    ["Puis-je apprendre à mon rythme ?", "Les modalités et la durée d’accès dépendent de chaque formation. Consultez les informations affichées sur la page du cours avant de commencer."],
+    ["Les formations sont-elles toutes gratuites ?", "Les conditions peuvent varier selon les formations et les partenariats. Les éventuels frais doivent être clairement indiqués avant toute inscription ou participation."]
+  ]},
+  { category: "Évaluations et examens", items: [
+    ["Qui organise les évaluations ?", "Les évaluations sont organisées par le formateur responsable de la formation, selon les modalités qu’il définit et communique aux apprenants."],
+    ["Puis-je copier-coller mes réponses ?", "Les évaluations peuvent comporter des restrictions destinées à préserver l’intégrité académique, notamment la désactivation du copier-coller. Respectez les consignes présentées avant le début de chaque évaluation."],
+    ["Que se passe-t-il si je quitte une évaluation ?", "Certaines évaluations sont configurées pour une seule tentative. Dans ce cas, quitter la page peut entraîner la clôture de la tentative. Lisez attentivement les règles affichées avant de commencer."]
+  ]},
+  { category: "Certificats et paiements", items: [
+    ["Quelles sont les conditions pour obtenir un certificat ?", "L’obtention dépend des exigences de la formation. Pour les formations concernées, le seuil de réussite affiché sur la plateforme est de 80 %, sous réserve des autres conditions pédagogiques applicables."],
+    ["Combien coûte un certificat ?", "Les frais de référence affichés sont de 250 GDS par certificat. Des conditions particulières peuvent s’appliquer selon la formation ou un partenariat ; vérifiez les informations indiquées avant le paiement."],
+    ["Comment payer avec NatCash ?", "Les modalités de paiement et de vérification doivent être communiquées par la plateforme ou l’équipe d’assistance au moment où le certificat est disponible. Ne transmettez jamais votre code PIN NatCash ni vos identifiants. N’effectuez pas de paiement sur la base d’un message non vérifié."]
+  ]},
+  { category: "Assistance et confidentialité", items: [
+    ["Comment contacter SYNORA Academy ?", "Écrivez à synora509@gmail.com ou appelez le +509 4208 9932 pour toute question relative à votre compte ou à votre parcours."],
+    ["Comment mes informations sont-elles traitées ?", "Les informations nécessaires au fonctionnement du compte, au suivi pédagogique, aux évaluations et aux certificats sont traitées conformément à la Politique de confidentialité publiée sur la plateforme. Consultez cette page pour connaître les détails et vos droits."],
+    ["SYNORA Academy est-elle une institution légalement enregistrée ?", "SYNORA Academy est une plateforme éducative numérique développée dans le cadre de SYNORA Tech, son projet mère. Les démarches de légalisation de SYNORA Tech en Haïti sont en cours et le projet n’est pas encore enregistré légalement."]
+  ]}
+];
+
+export default function FAQPage() {
+  return <main className="subpage">
+    <header className="topbar">
+      <Link className="brand" href="/"><span className="brand-mark">S</span><span>SYNORA <b>ACADEMY</b></span></Link>
+      <Link className="nav-cta" href="/">Accueil ↗</Link>
+    </header>
+    <section className="subpage-content faq-content">
+      <div className="eyebrow">CENTRE D’AIDE · SYNORA ACADEMY</div>
+      <h1>Questions fréquentes</h1>
+      <p className="sublead">Retrouvez les réponses aux questions les plus courantes sur votre compte, les formations, les évaluations et les certificats.</p>
+      <div className="faq-groups">
+        {questions.map((group) => <section className="faq-group" key={group.category}>
+          <h2>{group.category}</h2>
+          <div className="faq-list">
+            {group.items.map(([question, answer]) => <details className="faq-item" key={question}>
+              <summary>{question}<span aria-hidden="true">+</span></summary>
+              <p>{answer}</p>
+            </details>)}
+          </div>
+        </section>)}
+      </div>
+      <section className="institutional-contact">
+        <h2>Vous n’avez pas trouvé votre réponse ?</h2>
+        <p>Contactez l’équipe SYNORA Academy : <a href="mailto:synora509@gmail.com">synora509@gmail.com</a> · +509 4208 9932</p>
+      </section>
+    </section>
+  </main>;
+}
