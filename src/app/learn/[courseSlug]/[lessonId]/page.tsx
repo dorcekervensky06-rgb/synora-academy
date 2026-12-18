@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
 import { syncStudentProfile } from "@/lib/profile";
 import { MarkLessonComplete } from "@/components/mark-lesson-complete";
+import { BookQuestions } from "@/components/book-questions";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ export default async function LessonPage({params}:{params:Promise<{courseSlug:st
       <h1>{lesson.title}</h1>
       <p className="sublead">{lesson.duration_minutes ? `${lesson.duration_minutes} minutes` : "Leçon pédagogique"}</p>
       {lesson.content_type==="text" || lesson.content_type==="quiz" ? <article className="lesson-content-body">{lesson.body || "Le contenu de cette leçon sera ajouté prochainement."}</article> : lesson.content_url ? <div className="notice">Cette leçon utilise un contenu externe. <a href={lesson.content_url} target="_blank" rel="noreferrer">Ouvrir le contenu ↗</a></div> : <div className="notice">Le contenu de cette leçon sera ajouté prochainement.</div>}
+      {lesson.content_type === "document" ? <BookQuestions lessonId={lesson.id} /> : null}
       <MarkLessonComplete lessonId={lesson.id} initialCompleted={lesson.completed}/>
       <p><Link href={`/courses/${courseSlug}`}>← Retour au programme</Link></p>
     </section>
