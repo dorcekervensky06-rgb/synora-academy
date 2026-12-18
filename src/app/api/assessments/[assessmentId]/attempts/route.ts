@@ -17,7 +17,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const profileId = await syncStudentProfile({ id: user.id, email: user.email, name: user.name });
   const sql = getDb();
   const assessmentRows = await sql`
-    SELECT a.id, a.passing_score, a.course_id
+    SELECT a.id, GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score, a.course_id
     FROM assessments a
     JOIN enrollments e ON e.course_id = a.course_id AND e.student_id = ${profileId} AND e.status = 'active'
     JOIN courses c ON c.id = a.course_id AND c.publication_status = 'published'
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (answer === Number(question.correct_option_index)) earned += points;
   }
   const score = Math.round((earned / possible) * 10000) / 100;
-  const passed = score >= Number(assessmentRows[0].passing_score ?? 80);
+  const passed = score >= Number(assessmentRows[0].passing_score);
   const saved = await sql`
     WITH claimed AS (
       UPDATE assessment_attempt_sessions
@@ -67,5 +67,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     SELECT * FROM inserted
   `;
   if (!saved.length) return NextResponse.json({ error: "Aucune tentative active. L’évaluation a été quittée ou déjà soumise." }, { status: 409 });
-  return NextResponse.json({ attempt: saved[0], score, passed, passingScore: Number(assessmentRows[0].passing_score ?? 80) }, { status: 201 });
+  return NextResponse.json({ attempt: saved[0], score, passed, passingScore: Number(assessmentRows[0].passing_score) }, { status: 201 });
 }
