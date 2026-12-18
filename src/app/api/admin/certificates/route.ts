@@ -67,10 +67,27 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   if (!(await hasAdminAccess())) return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
-  let body: { certificateCode?: string; status?: "valid" | "revoked" };
+  let body: { certificateCode?: string; status?: "valid" | "revoked"; action?: "mark_delivered" };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Données invalides." }, { status: 400 }); }
-  if (!body.certificateCode || !["valid", "revoked"].includes(body.status || "")) return NextResponse.json({ error: "Code ou statut non valide." }, { status: 400 });
+  if (!body.certificateCode) return NextResponse.json({ error: "Code de certificat manquant." }, { status: 400 });
   const sql = getDb();
+  if (body.action === "mark_delivered") {
+    const { data } = await auth.getSession();
+    const user = data?.user;
+    if (!user) return NextResponse.json({ error: "Session expirée." }, { status: 401 });
+    const profiles = await sql`SELECT id FROM profiles WHERE auth_user_id = ${user.id} AND status = 'active' LIMIT 1`;
+    if (!profiles.length) return NextResponse.json({ error: "Profil administrateur introuvable." }, { status: 403 });
+    const delivered = await sql`
+      UPDATE certificate_requests
+      SET delivered_at = NOW(), delivered_by = ${profiles[0].id}
+      WHERE issued_certificate_code = ${body.certificateCode}
+        AND status = 'issued' AND delivered_at IS NULL
+      RETURNING issued_certificate_code, delivered_at
+    `;
+    if (!delivered.length) return NextResponse.json({ error: "Demande introuvable ou transmission déjà enregistrée." }, { status: 409 });
+    return NextResponse.json({ request: delivered[0] });
+  }
+  if (!["valid", "revoked"].includes(body.status || "")) return NextResponse.json({ error: "Statut non valide." }, { status: 400 });
   const rows = await sql`
     UPDATE certificates SET verification_status = ${body.status}
     WHERE certificate_code = ${body.certificateCode}
