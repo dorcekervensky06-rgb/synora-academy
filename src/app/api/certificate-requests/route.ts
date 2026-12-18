@@ -50,7 +50,20 @@ export async function POST(request: Request) {
   if (!eligible.length) return NextResponse.json({ error: "Votre dossier n’est pas encore complet. Les leçons, évaluations et le paiement doivent être validés." }, { status: 409 });
 
   const existing = await sql`SELECT status FROM certificate_requests WHERE enrollment_id = ${body.enrollmentId} LIMIT 1`;
-  if (existing.length) return NextResponse.json({ error: existing[0].status === "rejected" ? "Cette demande a été rejetée. Contactez l’administration avant de soumettre une nouvelle demande." : "Une demande existe déjà pour ce cours." }, { status: 409 });
+  if (existing.length && existing[0].status !== "rejected") {
+    return NextResponse.json({ error: "Une demande existe déjà pour ce cours." }, { status: 409 });
+  }
+  if (existing.length && existing[0].status === "rejected") {
+    const rows = await sql`
+      UPDATE certificate_requests
+      SET status = 'pending', recipient_email = ${email}, requested_at = NOW(),
+          review_note = NULL, reviewed_by = NULL, reviewed_at = NULL
+      WHERE enrollment_id = ${body.enrollmentId} AND status = 'rejected'
+      RETURNING id, status, requested_at, recipient_email
+    `;
+    if (!rows.length) return NextResponse.json({ error: "La demande a déjà été modifiée. Actualisez votre espace apprenant." }, { status: 409 });
+    return NextResponse.json({ request: rows[0] }, { status: 201 });
+  }
 
   try {
     const rows = await sql`
