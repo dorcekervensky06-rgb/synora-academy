@@ -27,5 +27,31 @@ export async function POST(request:NextRequest){
     RETURNING enrollment_id,lesson_id,completed,completed_at
   `;
   if(!rows.length) return NextResponse.json({error:"Leçon introuvable ou vous n’êtes pas inscrit à cette formation."},{status:404});
+  await sql`
+    UPDATE enrollments e
+    SET status = 'completed', completed_at = COALESCE(e.completed_at, NOW())
+    WHERE e.id = ${rows[0].enrollment_id} AND e.status = 'active'
+      AND NOT EXISTS (
+        SELECT 1 FROM lessons required_lesson
+        JOIN course_modules required_module ON required_module.id = required_lesson.module_id
+        LEFT JOIN lesson_progress progress ON progress.enrollment_id = e.id
+          AND progress.lesson_id = required_lesson.id AND progress.completed = TRUE
+        WHERE required_module.course_id = e.course_id
+          AND required_lesson.is_published = TRUE AND required_lesson.is_required = TRUE
+          AND progress.lesson_id IS NULL
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM assessments required_assessment
+        JOIN courses c ON c.id = required_assessment.course_id
+        WHERE required_assessment.course_id = e.course_id
+          AND required_assessment.is_published = TRUE AND required_assessment.is_required = TRUE
+          AND NOT EXISTS (
+            SELECT 1 FROM assessment_attempts attempt
+            WHERE attempt.assessment_id = required_assessment.id
+              AND attempt.student_id = e.student_id AND attempt.passed = TRUE
+              AND attempt.score >= GREATEST(80, COALESCE(required_assessment.passing_score, c.passing_score, 80))
+          )
+      )
+  `;
   return NextResponse.json({progress:rows[0]});
 }
