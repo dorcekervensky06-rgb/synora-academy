@@ -24,7 +24,7 @@ const questions = [
   { category: "Certificats et paiements", items: [
     ["Quelles sont les conditions pour obtenir un certificat ?", "L’obtention dépend des exigences de la formation. Pour les formations concernées, le seuil de réussite affiché sur la plateforme est de 80 %, sous réserve des autres conditions pédagogiques applicables."],
     ["Combien coûte un certificat ?", "Les frais de référence affichés sont de 250 GDS par certificat. Des conditions particulières peuvent s’appliquer selon la formation ou un partenariat ; vérifiez les informations indiquées avant le paiement."],
-    ["Comment payer avec NatCash ?", "Les modalités de paiement et de vérification doivent être communiquées par la plateforme ou l’équipe d’assistance au moment où le certificat est disponible. Ne transmettez jamais votre code PIN NatCash ni vos identifiants. N’effectuez pas de paiement sur la base d’un message non vérifié."]
+    ["Comment payer un certificat avec MonCash ou NatCash ?", "Dans votre espace apprenant, choisissez MonCash ou NatCash et utilisez uniquement le numéro de réception affiché par SYNORA Academy. Renseignez le nom complet et le numéro de téléphone du payeur, puis téléversez la photo ou le fichier PDF du reçu. La demande reste en attente jusqu’à la vérification réelle du transfert par l’administration. Ne transmettez jamais votre code PIN ni votre mot de passe."]
   ]},
   { category: "Assistance et confidentialité", items: [
     ["Comment contacter SYNORA Academy ?", "Écrivez à synora509@gmail.com ou appelez le +509 4208 9932 pour toute question relative à votre compte ou à votre parcours."],
