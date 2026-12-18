@@ -173,6 +173,10 @@ CREATE TABLE IF NOT EXISTS certificate_payments (
   verified_at TIMESTAMPTZ
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_certificate_payments_one_active_per_enrollment
+  ON certificate_payments (enrollment_id)
+  WHERE status IN ('pending', 'verified');
+
 CREATE TABLE IF NOT EXISTS certificates (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
