@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Payment = { id:string; enrollment_id:string; amount_gds:number; payment_method:string|null; payment_reference:string|null; status:string; created_at:string; verified_at:string|null; full_name:string; email:string; course_title:string };
+type Payment = { id:string; enrollment_id:string; amount_gds:number; payment_method:string|null; payment_reference:string|null; payer_name:string|null; payer_phone:string|null; proof_file_name:string|null; status:string; created_at:string; verified_at:string|null; full_name:string; email:string; course_title:string };
 
 export function AdminCertificatePayments() {
   const [payments,setPayments]=useState<Payment[]>([]);
@@ -40,14 +40,16 @@ export function AdminCertificatePayments() {
   return <section className="admin-course-list">
     <div className="eyebrow">CONTRÔLE DES TRANSACTIONS</div>
     <h2>Demandes de paiement des certificats</h2>
-    <p className="sublead">Vérifiez la transaction auprès du service de paiement avant de confirmer. Une validation autorise ensuite l’examen de l’éligibilité au certificat ; elle n’émet pas le certificat automatiquement.</p>
+    <p className="sublead">Comparez le nom, le numéro, la référence et le reçu avec l’historique réel du portefeuille avant de confirmer. Une validation n’émet pas le certificat automatiquement.</p>
     {message ? <p className="notice" role="status">{message}</p> : null}
     {loading ? <p>Chargement des paiements…</p> : payments.length ? payments.map(payment=><article key={payment.id}>
       <div>
         <strong>{payment.course_title} — {Number(payment.amount_gds).toLocaleString("fr-FR")} GDS</strong>
-        <small>{payment.full_name} · {payment.email}</small>
+        <small>Compte apprenant : {payment.full_name} · {payment.email}</small>
+        <small>Payeur : {payment.payer_name || "—"} · Téléphone : {payment.payer_phone || "—"}</small>
         <small>{payment.payment_method || "Mode non indiqué"} · Référence : {payment.payment_reference || "—"}</small>
         <small>Soumis le {new Date(payment.created_at).toLocaleString("fr-FR")} · Statut : {payment.status}</small>
+        <a className="small-action" href={`/api/admin/certificate-payments/${payment.id}/proof`} target="_blank" rel="noreferrer">Voir le reçu {payment.proof_file_name ? `· ${payment.proof_file_name}` : ""} ↗</a>
       </div>
       {payment.status==="pending" ? <div className="header-actions">
         <button className="small-action" type="button" disabled={busy!==null} onClick={()=>decide(payment.id,"verified")}>{busy===payment.id?"Traitement…":"Confirmer"}</button>
