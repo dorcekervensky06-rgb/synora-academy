@@ -25,8 +25,9 @@ export async function POST(request: NextRequest) {
 
   const sql = getDb();
   const eligible = await sql`
-    SELECT e.id AS enrollment_id, p.full_name AS recipient_name, c.title AS course_title
+    SELECT e.id AS enrollment_id, p.full_name AS recipient_name, c.title AS course_title, cr.recipient_email
     FROM enrollments e JOIN profiles p ON p.id = e.student_id JOIN courses c ON c.id = e.course_id
+    JOIN certificate_requests cr ON cr.enrollment_id = e.id AND cr.status IN ('pending','reviewing')
     WHERE e.id = ${body.enrollmentId} AND e.status = 'completed' AND c.certificate_enabled = TRUE
       AND NOT EXISTS (
         SELECT 1 FROM lessons l JOIN course_modules m ON m.id = l.module_id
@@ -50,12 +51,17 @@ export async function POST(request: NextRequest) {
   const code = "SYN-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
   const verificationUrl = new URL("/certificates/" + code, request.nextUrl.origin).toString();
   const rows = await sql`
-    INSERT INTO certificates (enrollment_id, certificate_code, recipient_name, course_title, verification_status, qr_verification_url)
-    VALUES (${body.enrollmentId}, ${code}, ${eligible[0].recipient_name}, ${eligible[0].course_title}, 'valid', ${verificationUrl})
+    INSERT INTO certificates (enrollment_id, certificate_code, recipient_name, recipient_email, course_title, verification_status, qr_verification_url)
+    VALUES (${body.enrollmentId}, ${code}, ${eligible[0].recipient_name}, ${eligible[0].recipient_email}, ${eligible[0].course_title}, 'valid', ${verificationUrl})
     ON CONFLICT (enrollment_id) DO NOTHING
     RETURNING certificate_code, recipient_name, course_title, issued_at, verification_status, qr_verification_url
   `;
   if (!rows.length) return NextResponse.json({ error: "Un certificat existe déjà pour cette inscription." }, { status: 409 });
+  await sql`
+    UPDATE certificate_requests
+    SET status = 'issued', reviewed_at = NOW(), issued_certificate_code = ${code}
+    WHERE enrollment_id = ${body.enrollmentId} AND status IN ('pending','reviewing')
+  `;
   return NextResponse.json({ certificate: rows[0] }, { status: 201 });
 }
 
