@@ -29,7 +29,8 @@ type EnrollmentRow = {
   passed_required_assessments: number;
 };
 
-type AttemptRow = { course_title: string; assessment_title: string; score: number; passed: boolean; submitted_at: string; passing_score: number };
+type AttemptRow = { course_title: string; assessment_title: string; score: number; passed: boolean; submitted_at: string; passing_score: number; attempt_number: number };
+type ModuleProgressRow = { enrollment_id: string; module_id: string; module_title: string; required_lessons: number; completed_lessons: number };
 
 type CertificateRow = {
   enrollment_id: string;
@@ -85,9 +86,22 @@ export default async function StudentPage() {
              latest_payment.status, latest_payment.payment_reference, cr.status, cr.recipient_email, cr.review_note
     ORDER BY e.enrolled_at DESC
   ` as unknown as EnrollmentRow[];
+  const moduleProgress = await sql`
+    SELECT e.id AS enrollment_id, m.id AS module_id, m.title AS module_title,
+           COUNT(l.id) FILTER (WHERE l.is_required = TRUE)::int AS required_lessons,
+           COUNT(lp.lesson_id) FILTER (WHERE l.is_required = TRUE AND lp.completed = TRUE)::int AS completed_lessons
+    FROM enrollments e
+    JOIN course_modules m ON m.course_id = e.course_id
+    LEFT JOIN lessons l ON l.module_id = m.id AND l.is_published = TRUE
+    LEFT JOIN lesson_progress lp ON lp.enrollment_id = e.id AND lp.lesson_id = l.id
+    WHERE e.student_id = ${profileId}
+    GROUP BY e.id, m.id, m.title, m.sort_order
+    ORDER BY m.sort_order, m.title
+  ` as unknown as ModuleProgressRow[];
   const attempts = await sql`
     SELECT c.title AS course_title, a.title AS assessment_title,
            at.score, at.passed, at.submitted_at,
+           ROW_NUMBER() OVER (PARTITION BY at.assessment_id ORDER BY at.submitted_at ASC)::int AS attempt_number,
            GREATEST(80, COALESCE(a.passing_score, c.passing_score, 80)) AS passing_score
     FROM assessment_attempts at
     JOIN assessments a ON a.id = at.assessment_id
@@ -127,12 +141,15 @@ export default async function StudentPage() {
         {enrollments.length ? enrollments.map(item => {
           const percent = item.required_lessons ? Math.round((item.completed_required_lessons / item.required_lessons) * 100) : 0;
           const academicDone = item.completed_required_lessons >= item.required_lessons && item.passed_required_assessments >= item.required_assessments;
-          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_required_lessons}/{item.required_lessons} leçons obligatoires · {item.passed_required_assessments}/{item.required_assessments} évaluations validées · {percent}%</small><small>{item.status === "completed" || academicDone ? "Formation terminée" : "Formation en cours"}</small></div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
+          const courseModules = moduleProgress.filter(module => module.enrollment_id === item.enrollment_id);
+          return <article key={item.enrollment_id}><div><strong>{item.title}</strong><small>{item.completed_required_lessons}/{item.required_lessons} leçons obligatoires · {item.passed_required_assessments}/{item.required_assessments} évaluations validées · {percent}%</small><small>{item.status === "completed" || academicDone ? "Formation terminée" : "Formation en cours"}</small>
+            {courseModules.map(module => <small key={module.module_id}>{module.module_title} : {module.completed_lessons}/{module.required_lessons} leçons obligatoires</small>)}
+          </div><Link className="small-action" href={`/courses/${item.slug}`}>Continuer</Link></article>;
         }) : <div className="empty-state"><h2>Vous n’êtes inscrit à aucune formation.</h2><p>Parcourez le catalogue et choisissez votre premier parcours d’apprentissage.</p><Link className="primary-btn" href="/courses">Explorer le catalogue <span>→</span></Link></div>}
       </div>
       <div className="admin-course-list"><div className="eyebrow">SUIVI ACADÉMIQUE</div><h2>Résultats des évaluations</h2>
         {attempts.length ? attempts.map((attempt,index) => <article key={attempt.assessment_title + attempt.submitted_at + index}>
-          <div><strong>{attempt.assessment_title}</strong><small>{attempt.course_title} · {new Date(attempt.submitted_at).toLocaleDateString("fr-FR")} · Seuil : {attempt.passing_score}%</small></div>
+          <div><strong>{attempt.assessment_title}</strong><small>{attempt.course_title} · Tentative n° {attempt.attempt_number} · {new Date(attempt.submitted_at).toLocaleDateString("fr-FR")} · Seuil : {attempt.passing_score}%</small></div>
           <span className="status-pill">{Number(attempt.score).toLocaleString("fr-FR")}% · {attempt.passed ? "Réussi" : "À reprendre"}</span>
         </article>) : <p>Vos résultats apparaîtront ici après vos premières évaluations.</p>}
       </div>
