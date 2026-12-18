@@ -182,12 +182,31 @@ CREATE TABLE IF NOT EXISTS certificates (
   enrollment_id UUID NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
   certificate_code TEXT NOT NULL UNIQUE,
   recipient_name TEXT NOT NULL,
+  recipient_email TEXT,
   course_title TEXT NOT NULL,
   issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   verification_status TEXT NOT NULL DEFAULT 'valid' CHECK (verification_status IN ('valid','revoked')),
   certificate_file_url TEXT,
   qr_verification_url TEXT
 );
+
+CREATE TABLE IF NOT EXISTS certificate_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  enrollment_id UUID NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
+  student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE RESTRICT,
+  recipient_email TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','reviewing','issued','rejected')),
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMPTZ,
+  review_note TEXT,
+  issued_certificate_code TEXT UNIQUE REFERENCES certificates(certificate_code) ON DELETE SET NULL,
+  delivered_at TIMESTAMPTZ,
+  delivered_by UUID REFERENCES profiles(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_certificate_requests_status_date
+  ON certificate_requests(status, requested_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_courses_status_category ON courses(publication_status, category_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
