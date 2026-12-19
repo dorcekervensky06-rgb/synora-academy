@@ -35,8 +35,8 @@ const INTENTS: KnowledgeIntent[] = [
     triggers: ["bonjou", "bonswa", "bonjour", "bonsoir", "hello", "salut", "sak pase", "kiyes ou ye", "qui es tu", "synora ai", "asistan an", "assistant"],
     actions: [...DEFAULT_ACTIONS],
     targets: ["asistan SYNORA AI", "sa SYNORA AI kapab fè", "wòl asistan an", "fonksyon asistan an", "èd ki disponib sou platfòm nan", "fonksyònman SYNORA Academy", "sèvis platfòm nan", "gid aplikasyon an", "asistans sou aplikasyon an", "limit asistan an"],
-    answerHt: "Bonjou ! Mwen se SYNORA AI, gid dijital SYNORA Academy. Mwen ka esplike kijan pou itilize aplikasyon an, jwenn yon fòmasyon, suiv leson, poze kesyon sou PDF, pase evalyasyon, fè peman sètifika epi kontakte sipò. Mwen pa gen aksè ak done prive kont ou, mwen pa fè devwa oswa egzamen nan plas ou, epi mwen pa ka fè aksyon administrasyon.",
-    answerFr: "Bonjour ! Je suis SYNORA AI, le guide numérique de SYNORA Academy. Je peux expliquer comment utiliser la plateforme, trouver une formation, suivre les leçons, poser une question sur un PDF, passer une évaluation, payer un certificat et contacter le support. Je n'accède pas aux données privées de votre compte, je ne réalise pas les devoirs ou examens à votre place et je ne peux pas effectuer d'actions administratives.",
+    answerHt: "Bonjou ! Mwen se SYNORA AI, devlope pa SYNORA Tech, asistan SYNORA Academy.",
+    answerFr: "Bonjour ! Je suis SYNORA AI, développé par SYNORA Tech, assistant de SYNORA Academy.",
   },
   {
     id: "signup", category: "Compte et inscription",
@@ -357,7 +357,24 @@ function scoreIntent(message: string, intent: KnowledgeIntent) {
   return score + (score > 0 ? intent.priority || 0 : 0);
 }
 
+
+function isOwnerPrivacyRequest(message: string) {
+  const q = normalizeText(message);
+  return /\\b(proprietaire|fondateur|fondatrice|createur|creatrice|owner|founder|patron|patronne|responsable personnel|identite du responsable|qui a cree|qui est derriere|qui dirige|vie privee|date de naissance|anniversaire du proprietaire|age du proprietaire|etudes du proprietaire|parcours du proprietaire|famille du proprietaire|adresse du proprietaire|numero personnel)\\b/.test(q);
+}
+
 export function getSynoraGuideAnswer(message: string) {
+  if (isOwnerPrivacyRequest(message)) {
+    const ht = detectLanguage(message) === "ht";
+    return {
+      topic: "owner-privacy",
+      category: "Confidentialité",
+      reply: ht
+        ? "Mwen pa bay enfòmasyon pèsonèl oswa prive sou pwopriyetè SYNORA. Mwen se SYNORA AI, devlope pa SYNORA Tech, asistan SYNORA Academy."
+        : "Je ne communique pas d'informations personnelles ou privées sur le propriétaire de SYNORA. Je suis SYNORA AI, développé par SYNORA Tech, assistant de SYNORA Academy.",
+    };
+  }
+
   if (isAcademicWorkRequest(message)) {
     const ht = detectLanguage(message) === "ht";
     return {
@@ -379,8 +396,8 @@ export function getSynoraGuideAnswer(message: string) {
       topic: "general-help",
       category: "Orientation générale",
       reply: ht
-        ? "Mwen se SYNORA AI, gid dijital SYNORA Academy. Mwen ka ede w sou kont, katalòg, enskripsyon nan kou, leson, PDF, evalyasyon, rezilta, peman, sètifika ak sipò. Di m ki paj ou sou li ak sa ou ta renmen fè. Si se yon dosye prive, kontakte synora509@gmail.com."
-        : "Je suis SYNORA AI, le guide numérique de SYNORA Academy. Je peux vous aider concernant le compte, le catalogue, l'inscription aux cours, les leçons, les PDF, les évaluations, les résultats, les paiements, les certificats et l'assistance. Indiquez la page concernée et ce que vous souhaitez faire. Pour un dossier privé, contactez synora509@gmail.com.",
+        ? "Bonjou ! Mwen se SYNORA AI, devlope pa SYNORA Tech, asistan SYNORA Academy."
+        : "Bonjour ! Je suis SYNORA AI, développé par SYNORA Tech, assistant de SYNORA Academy.",
     };
   }
 
