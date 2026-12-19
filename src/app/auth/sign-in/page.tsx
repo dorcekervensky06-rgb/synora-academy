@@ -2,11 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient, emailOtp } from "@/lib/auth/client";
 
 type Mode = "sign-in" | "sign-up" | "verify";
 
 export default function SignInPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,7 +37,7 @@ export default function SignInPage() {
             return;
           }
         }
-        window.location.assign("/student");
+        router.replace("/student");
         return;
       }
 
@@ -58,7 +60,7 @@ export default function SignInPage() {
         setMode("verify");
         setMessage("Un code de vérification a été envoyé à votre adresse e-mail.");
       } else {
-        window.location.assign("/student");
+        router.replace("/student");
       }
     } catch {
       setMessage("Une erreur est survenue. Vérifiez les informations et réessayez.");
@@ -97,8 +99,9 @@ export default function SignInPage() {
           <button className="primary-btn auth-submit" disabled={busy}>{busy ? "Veuillez patienter…" : mode === "verify" ? "Vérifier mon adresse" : mode === "sign-in" ? "Se connecter" : "Créer mon compte"} <span>→</span></button>
         </form>
         {mode === "verify" && <button type="button" className="resend-code" disabled={busy} onClick={resendCode}>Renvoyer le code</button>}
+        {mode === "sign-in" && <p className="auth-switch"><Link href="/auth/forgot-password">Mot de passe oublié ?</Link></p>}
         <p className="auth-switch">{mode === "verify" ? "Vous souhaitez revenir à la connexion ?" : mode === "sign-in" ? "Vous n’avez pas encore de compte ?" : "Vous avez déjà un compte ?"} <button type="button" onClick={()=>{setMode(mode === "sign-in" ? "sign-up" : "sign-in");setMessage("");setOtp("");}}>{mode === "sign-in" ? "Créer un compte" : "Retour à la connexion"}</button></p>
-        <p className="auth-footnote">Les données de compte sont utilisées pour gérer votre accès et votre progression pédagogique.</p>
+        <p className="auth-footnote">Les données de compte sont utilisées pour gérer votre accès et votre progression pédagogique. En créant un compte, vous reconnaissez avoir pris connaissance de notre <Link href="/privacy">Politique de confidentialité</Link> et de nos <Link href="/terms">Conditions générales d’utilisation</Link>.</p>
       </section>
     </main>
   );

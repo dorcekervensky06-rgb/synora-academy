@@ -13,7 +13,6 @@ export function AdminCourseManager({ categories, initialCourses }: { categories:
   const [language, setLanguage] = useState("fr");
   const [level, setLevel] = useState("beginner");
   const [passingScore, setPassingScore] = useState("80");
-  const [certificateFeeGds, setCertificateFeeGds] = useState("250");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +24,7 @@ export function AdminCourseManager({ categories, initialCourses }: { categories:
       const response = await fetch("/api/admin/courses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, summary, categoryId, language, level, passingScore: Number(passingScore), certificateFeeGds: Number(certificateFeeGds) }),
+        body: JSON.stringify({ title, summary, categoryId, language, level, passingScore: Number(passingScore), certificateFeeGds: 250 }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -69,11 +68,11 @@ export function AdminCourseManager({ categories, initialCourses }: { categories:
         <label>Catégorie<select required value={categoryId} onChange={e=>setCategoryId(e.target.value)}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Résumé<textarea value={summary} onChange={e=>setSummary(e.target.value)} rows={3} placeholder="Présentez brièvement les objectifs du cours." /></label>
         <div className="form-pair"><label>Langue<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="en">English</option><option value="es">Español</option></select></label><label>Niveau<select value={level} onChange={e=>setLevel(e.target.value)}><option value="beginner">Débutant</option><option value="intermediate">Intermédiaire</option><option value="advanced">Avancé</option><option value="all_levels">Tous niveaux</option></select></label></div>
-        <div className="form-pair"><label>Note minimale (%)<input type="number" min="0" max="100" required value={passingScore} onChange={e=>setPassingScore(e.target.value)} /></label><label>Certificat (GDS)<input type="number" min="0" step="1" required value={certificateFeeGds} onChange={e=>setCertificateFeeGds(e.target.value)} /></label></div>
+        <div className="form-pair"><label>Note minimale (%)<input type="number" min="0" max="100" required value={passingScore} onChange={e=>setPassingScore(e.target.value)} /></label><label>Frais du certificat<p className="notice">250 GDS — tarif fixe, annoncé aux apprenants avant leur inscription. Les cours restent accessibles sans acheter le certificat.</p></label></div>
         {message && <p className="auth-message" role="status">{message}</p>}
         <button className="primary-btn auth-submit" disabled={busy || !categories.length}>{busy ? "Création…" : "Créer le cours"} <span>→</span></button>
       </form>
     </section>
-    <section className="admin-course-list"><div className="eyebrow">COURS ENREGISTRÉS</div><h2>Catalogue interne</h2>{courses.length ? courses.map(course=><article key={course.id}><div><strong>{course.title}</strong><small>{course.slug} · {course.passing_score ?? 80}% · {course.certificate_fee_gds ?? 250} GDS</small></div><div className="course-actions"><span className="status-pill">{course.publication_status === "published" ? "Publié" : "Brouillon"}</span><button type="button" className="small-action" onClick={()=>changeStatus(course)}>{course.publication_status === "published" ? "Dépublier" : "Publier"}</button></div></article>) : <p>Aucun cours enregistré pour le moment.</p>}</section>
+    <section className="admin-course-list"><div className="eyebrow">COURS ENREGISTRÉS</div><h2>Catalogue interne</h2>{courses.length ? courses.map(course=><article key={course.id}><div><strong>{course.title}</strong><small>{course.slug} · {course.passing_score ?? 80}% · 250 GDS</small></div><div className="course-actions"><span className="status-pill">{course.publication_status === "published" ? "Publié" : "Brouillon"}</span><button type="button" className="small-action" onClick={()=>changeStatus(course)}>{course.publication_status === "published" ? "Dépublier" : "Publier"}</button></div></article>) : <p>Aucun cours enregistré pour le moment.</p>}</section>
   </div>;
 }

@@ -124,14 +124,40 @@ CREATE TABLE IF NOT EXISTS assessments (
   is_published BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE IF NOT EXISTS assessment_questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  question_text TEXT NOT NULL,
+  options JSONB NOT NULL CHECK (jsonb_typeof(options) = 'array' AND jsonb_array_length(options) BETWEEN 2 AND 6),
+  correct_option_index INTEGER NOT NULL CHECK (correct_option_index >= 0),
+  points NUMERIC(7,2) NOT NULL DEFAULT 1 CHECK (points > 0),
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS assessment_attempts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
   student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   score NUMERIC(5,2) NOT NULL CHECK (score BETWEEN 0 AND 100),
   passed BOOLEAN NOT NULL,
+  answers JSONB NOT NULL DEFAULT '{}'::jsonb,
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS assessment_attempt_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  assessment_id UUID NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','submitted','forfeited')),
+  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  submitted_at TIMESTAMPTZ,
+  forfeited_at TIMESTAMPTZ
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_assessment_attempt_sessions_one_active
+  ON assessment_attempt_sessions (assessment_id, student_id)
+  WHERE status = 'in_progress';
 
 CREATE TABLE IF NOT EXISTS certificate_payments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -139,17 +165,27 @@ CREATE TABLE IF NOT EXISTS certificate_payments (
   amount_gds NUMERIC(10,2) NOT NULL CHECK (amount_gds >= 0),
   payment_method TEXT,
   payment_reference TEXT UNIQUE,
+  payer_name TEXT,
+  payer_phone TEXT,
+  proof_data_url TEXT,
+  proof_content_type TEXT,
+  proof_file_name TEXT,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','verified','rejected','refunded')),
   verified_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   verified_at TIMESTAMPTZ
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_certificate_payments_one_active_per_enrollment
+  ON certificate_payments (enrollment_id)
+  WHERE status IN ('pending', 'verified');
+
 CREATE TABLE IF NOT EXISTS certificates (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
   certificate_code TEXT NOT NULL UNIQUE,
   recipient_name TEXT NOT NULL,
+  recipient_email TEXT,
   course_title TEXT NOT NULL,
   issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   verification_status TEXT NOT NULL DEFAULT 'valid' CHECK (verification_status IN ('valid','revoked')),
@@ -157,11 +193,31 @@ CREATE TABLE IF NOT EXISTS certificates (
   qr_verification_url TEXT
 );
 
+CREATE TABLE IF NOT EXISTS certificate_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  enrollment_id UUID NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
+  student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE RESTRICT,
+  recipient_email TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','reviewing','issued','rejected')),
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMPTZ,
+  review_note TEXT,
+  issued_certificate_code TEXT UNIQUE REFERENCES certificates(certificate_code) ON DELETE SET NULL,
+  delivered_at TIMESTAMPTZ,
+  delivered_by UUID REFERENCES profiles(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_certificate_requests_status_date
+  ON certificate_requests(status, requested_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_courses_status_category ON courses(publication_status, category_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
 CREATE INDEX IF NOT EXISTS idx_lessons_module_order ON lessons(module_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_assessment_questions_order ON assessment_questions(assessment_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_attempts_student_assessment ON assessment_attempts(student_id, assessment_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_certificates_code ON certificates(certificate_code);
+CREATE INDEX IF NOT EXISTS idx_assessment_sessions_student ON assessment_attempt_sessions(student_id, status);
 
 INSERT INTO roles(code,label) VALUES
  ('student','Étudiant'),('instructor','Formateur'),('admin','Administrateur'),('super_admin','Super administrateur')
@@ -172,3 +228,29 @@ ON CONFLICT (code) DO NOTHING;
 -- AND latest qualifying score >= course.passing_score (default 80)
 -- AND a verified certificate payment matching course.certificate_fee_gds (default 250 GDS).
 -- Partner courses must have an approved partner agreement and explicit content/brand permissions.
+
+
+-- Questions des apprenants sur les PDF pédagogiques, avec réponses du formateur.
+CREATE TABLE IF NOT EXISTS book_questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  lesson_id UUID NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  question_text TEXT NOT NULL CHECK (char_length(question_text) BETWEEN 10 AND 3000),
+  page_number INTEGER CHECK (page_number IS NULL OR page_number BETWEEN 1 AND 10000),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','answered','closed')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS book_question_replies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  question_id UUID NOT NULL REFERENCES book_questions(id) ON DELETE CASCADE,
+  author_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  reply_text TEXT NOT NULL CHECK (char_length(reply_text) BETWEEN 2 AND 3000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_questions_lesson_created
+  ON book_questions(lesson_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_book_question_replies_question_created
+  ON book_question_replies(question_id, created_at ASC);
