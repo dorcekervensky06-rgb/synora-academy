@@ -360,7 +360,7 @@ function scoreIntent(message: string, intent: KnowledgeIntent) {
 
 function isOwnerPrivacyRequest(message: string) {
   const q = normalizeText(message);
-  return /\\b(proprietaire|fondateur|fondatrice|createur|creatrice|owner|founder|patron|patronne|responsable personnel|identite du responsable|qui a cree|qui est derriere|qui dirige|vie privee|date de naissance|anniversaire du proprietaire|age du proprietaire|etudes du proprietaire|parcours du proprietaire|famille du proprietaire|adresse du proprietaire|numero personnel)\\b/.test(q);
+  return /\b(proprietaire|fondateur|fondatrice|createur|creatrice|owner|founder|patron|patronne|responsable personnel|identite du responsable|qui a cree|qui est derriere|qui dirige|vie privee|date de naissance|anniversaire du proprietaire|age du proprietaire|etudes du proprietaire|parcours du proprietaire|famille du proprietaire|adresse du proprietaire|numero personnel)\b/.test(q);
 }
 
 export function getSynoraGuideAnswer(message: string) {
