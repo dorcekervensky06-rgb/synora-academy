@@ -19,7 +19,7 @@ const questions = [
   { category: "Évaluations et examens", items: [
     ["Qui organise les évaluations ?", "Les évaluations sont organisées par le formateur responsable de la formation, selon les modalités qu’il définit et communique aux apprenants."],
     ["Puis-je copier-coller mes réponses ?", "Les évaluations peuvent comporter des restrictions destinées à préserver l’intégrité académique, notamment la désactivation du copier-coller. Respectez les consignes présentées avant le début de chaque évaluation."],
-    ["Que se passe-t-il si je quitte une évaluation ?", "Certaines évaluations sont configurées pour une seule tentative. Dans ce cas, quitter la page peut entraîner la clôture de la tentative. Lisez attentivement les règles affichées avant de commencer."]
+    ["Que se passe-t-il si je quitte une évaluation ?", "Quitter la page ou fermer le navigateur peut clôturer la tentative en cours selon les paramètres de l’évaluation. Si le résultat est insuffisant, une nouvelle tentative peut être disponible. Une évaluation déjà réussie reste validée et ne peut pas être repassée. Lisez les consignes avant de commencer et contactez le support en cas de blocage technique."]
   ]},
   { category: "Certificats et paiements", items: [
     ["Quelles sont les conditions pour obtenir un certificat ?", "L’obtention dépend des exigences de la formation. Pour les formations concernées, le seuil de réussite affiché sur la plateforme est de 80 %, sous réserve des autres conditions pédagogiques applicables."],
