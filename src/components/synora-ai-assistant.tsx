@@ -18,7 +18,7 @@ export function SynoraAIAssistant() {
   const [knowledgeTopics,setKnowledgeTopics]=useState(0);
   const [questionVariants,setQuestionVariants]=useState(0);
   const [messages,setMessages]=useState<Message[]>([
-    {role:"assistant",content:"Bonjou ! Mwen se SYNORA AI, asistan gid SYNORA Academy. Mwen ka ede w itilize aplikasyon an, jwenn kou, konprann PDF, evalyasyon ak pwosedi sètifika. Mwen pa fè devwa oswa egzamen nan plas etidyan yo."}
+    {role:"assistant",content:"Bonjou ! Mwen se SYNORA AI, devlope pa SYNORA Tech, asistan SYNORA Academy."}
   ]);
   const bottomRef=useRef<HTMLDivElement>(null);
 
